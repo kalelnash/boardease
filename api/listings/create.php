@@ -23,9 +23,19 @@ if ($title === '' || $description === '' || !is_numeric($price) || (float)$price
     exit(json_encode(['error' => 'Check title, description, price, gender_policy, lat, lng, total_slots']));
 }
 
-$stmt = $pdo->prepare("INSERT INTO listings (owner_id, title, description, directions, price, gender_policy, lat, lng, total_slots, occupied, status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'pending')");
-$stmt->execute([$_SESSION['user_id'], $title, $description, $directions, (float)$price, $gender, (float)$lat, (float)$lng, (int)$total]);
+require __DIR__ . '/_fields.php';
+$extra = listing_detail_fields($input);
+if (!$extra['ok']) {
+    http_response_code(422);
+    exit(json_encode(['error' => $extra['error']]));
+}
+
+$cols = ['owner_id', 'title', 'description', 'directions', 'price', 'gender_policy', 'lat', 'lng', 'total_slots', 'occupied', 'status'];
+$vals = [$_SESSION['user_id'], $title, $description, $directions, (float)$price, $gender, (float)$lat, (float)$lng, (int)$total, 0, 'pending'];
+foreach ($extra['fields'] as $k => $v) { $cols[] = $k; $vals[] = $v; }
+
+$stmt = $pdo->prepare('INSERT INTO listings (' . implode(', ', $cols) . ') VALUES (' . implode(', ', array_fill(0, count($cols), '?')) . ')');
+$stmt->execute($vals);
 
 http_response_code(201);
 echo json_encode(['id' => (int)$pdo->lastInsertId()]);

@@ -12,7 +12,7 @@ export default function Hero({ maxPrice, gender, onMaxPrice, onGender }) {
         {noPhoto ? (
           <span className="absolute right-6 top-28 rounded border border-dashed border-white/50 px-4 py-2 text-sm text-white/70">hero.jpg</span>
         ) : (
-          <img src="/images/hero.jpg" alt="" onError={() => setNoPhoto(true)} className="hero-zoom absolute inset-0 h-full w-full object-cover" />
+          <img src="https://i.pinimg.com/originals/f2/a7/25/f2a7251d38e9e13eb1fc3e777ca26db0.jpg" alt="" onError={() => setNoPhoto(true)} className="hero-zoom absolute inset-0 h-full w-full object-cover" />
         )}
         <div className="absolute inset-0 bg-gradient-to-r from-navy-950/85 via-navy-950/50 to-transparent" />
         <div className="relative w-full px-5 pb-28 pt-32 text-white lg:px-[60px]">

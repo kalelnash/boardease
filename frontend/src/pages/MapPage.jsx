@@ -1,18 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { getListings, photoUrl } from '../api';
 import DirectionsLink from '../components/DirectionsLink';
 import Reveal from '../components/Reveal';
 import { MapPinned, BedDouble, BadgeCheck, Navigation } from 'lucide-react';
 
-const pinIcon = L.divIcon({
+const pinIcon = (l) => L.divIcon({
   className: '',
-  html: '<div style="font-size:30px;line-height:1;transform:translate(-50%,-92%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))">📍</div>',
-  iconSize: [30, 30],
-  iconAnchor: [15, 27],
+  html: `<div class="price-pin${Number(l.available) > 0 ? '' : ' full'}">₱${Number(l.price).toLocaleString()}</div>`,
+  iconSize: [0, 0],
 });
+
+function FitPins({ listings }) {
+  const map = useMap();
+  useEffect(() => {
+    if (listings.length) map.fitBounds(listings.map((l) => [Number(l.lat), Number(l.lng)]), { padding: [60, 60], maxZoom: 16 });
+  }, [listings, map]);
+  return null;
+}
 
 // Tupi, South Cotabato
 const CENTER = [6.3306, 124.9516];
@@ -62,12 +69,13 @@ export default function MapPage() {
         <Reveal className="order-1 lg:order-2">
           <div className="h-[55vh] overflow-hidden rounded-3xl border border-slate-200 shadow-xl lg:h-[70vh] dark:border-slate-700">
             <MapContainer center={CENTER} zoom={14} className="h-full w-full">
+              <FitPins listings={listings} />
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
               {listings.map((l) => (
-                <Marker key={l.id} position={[Number(l.lat), Number(l.lng)]} icon={pinIcon}>
+                <Marker key={l.id} position={[Number(l.lat), Number(l.lng)]} icon={pinIcon(l)}>
                   <Popup>
                     <div className="w-48 text-sm">
                       {l.photo && <img src={photoUrl(l.photo)} alt="" className="mb-1.5 h-20 w-full rounded-lg object-cover" />}

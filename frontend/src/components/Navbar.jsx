@@ -8,6 +8,7 @@ import { LogOut, Menu, X } from 'lucide-react';
 const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
   { to: '/map', label: 'Map' },
+  { to: '/rooms', label: 'Rooms' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ];

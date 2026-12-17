@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ChevronDown, CheckCircle2 } from 'lucide-react';
 import Reveal from './Reveal';
 
 const STEPS = [
@@ -11,6 +12,7 @@ const FAQ = [
   ['Can I pay here?', 'No. Payment is arranged directly with the owner.'],
   ['Is a slot sure once I reserve?', 'Only after the owner approves your request.'],
 ];
+const CHECKS = ['Visit before paying anything', 'Ask if water and electricity are included', 'Ask about curfew and visitor rules', 'Ask how much the deposit is', 'Check the lock, CR and water supply', 'Get a receipt for every payment'];
 const card = 'h-full rounded-2xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-700 dark:bg-navy-900';
 const title = 'mb-6 text-3xl font-extrabold text-navy-900 dark:text-white';
 
@@ -42,12 +44,31 @@ export default function HomeExtras() {
         </section>
       </Reveal>
 
+      <section>
+        <h2 className={title}>Before you <span className="text-brand-500">rent</span></h2>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {CHECKS.map((c, i) => (
+            <li key={c}><Reveal delay={(i % 3) * 100}>
+              <div className={`${card} shadow-md`}>
+                <span className="flex items-start gap-3">
+                  <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-brand-500" />
+                  <span className="text-sm font-semibold text-navy-800 dark:text-slate-200">{c}</span>
+                </span>
+              </div>
+            </Reveal></li>
+          ))}
+        </ul>
+      </section>
+
       <section className="max-w-3xl">
         <h2 className={title}>Common <span className="text-brand-500">questions</span></h2>
         {FAQ.map(([q, a]) => (
-          <details key={q} className="border-b border-slate-200 py-4 dark:border-slate-700">
-            <summary className="cursor-pointer font-semibold">{q}</summary>
-            <p className="rise mt-2 text-sm text-slate-500 dark:text-slate-400">{a}</p>
+          <details key={q} className="group border-b-2 border-slate-200 py-4 dark:border-slate-700">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-2 py-1 font-bold text-navy-900 transition hover:text-brand-600 [&::-webkit-details-marker]:hidden dark:text-white">
+              {q}
+              <ChevronDown size={18} className="shrink-0 text-brand-500 transition-transform duration-200 group-open:rotate-180" />
+            </summary>
+            <p className="rise mt-2 px-2 text-sm text-slate-500 dark:text-slate-400">{a}</p>
           </details>
         ))}
       </section>

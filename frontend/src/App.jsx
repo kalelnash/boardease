@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth';
 import Navbar from './components/Navbar';
+import Rooms from './pages/Rooms';
 import Home from './pages/Home';
 import ListingDetails from './pages/ListingDetails';
 import MapPage from './pages/MapPage';
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="/listing/:id" element={<ListingDetails />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/rooms" element={<Rooms />} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
             <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />

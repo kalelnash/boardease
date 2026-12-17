@@ -1,11 +1,65 @@
 import { useEffect, useState } from 'react';
-import { api } from '../api';
+import { api, photoUrl } from '../api';
 import ListingCard from '../components/ListingCard';
 import Reveal from '../components/Reveal';
 import HomeExtras from '../components/HomeExtras';
+import SectionHeader from '../components/SectionHeader';
 import Hero from '../components/Hero';
+import Carousel from '../components/Carousel';
 import { Link } from 'react-router-dom';
-import { photoUrl } from '../api';
+import { MapPin, Heart, BedDouble } from 'lucide-react';
+import { useFavorites, timeAgo } from '../lib/favorites';
+
+const GENDER = { male: 'Male only', female: 'Female only', mixed: 'Mixed' };
+
+function FeaturedCard({ listing }) {
+  const { isFavorite, toggle } = useFavorites();
+  const fav = isFavorite(listing.id);
+  return (
+    <Link to={`/listing/${listing.id}`} data-carousel-card
+      className="group relative h-[440px] w-[320px] shrink-0 snap-start overflow-hidden rounded-3xl bg-navy-800 shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-2xl sm:w-[400px]">
+      {listing.photo ? (
+        <img src={photoUrl(listing.photo)} alt={listing.title} loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+      ) : (
+        <span className="absolute inset-0 flex items-center justify-center bg-navy-800 text-sm text-slate-400">No photo yet</span>
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/30 to-transparent" />
+      <button type="button" aria-label="Save to favorites"
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(listing.id); }}
+        className={`absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full shadow-lg backdrop-blur transition active:scale-90 ${
+          fav ? 'bg-brand-500 text-white' : 'bg-white/90 text-navy-800 hover:bg-white'
+        }`}>
+        <Heart size={19} fill={fav ? 'currentColor' : 'none'} />
+      </button>
+      <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-300">
+          <MapPin size={13} className="text-brand-400" /> {listing.address || 'Tupi, South Cotabato'}
+          <span className="ml-auto rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold backdrop-blur">
+            {GENDER[listing.gender_policy] ?? listing.gender_policy}
+          </span>
+        </p>
+        <h3 className="mt-2 line-clamp-1 text-2xl font-extrabold">{listing.title}</h3>
+        {listing.description && <p className="mt-1 line-clamp-2 text-sm text-slate-300">{listing.description}</p>}
+        {listing.owner_name && (
+          <p className="mt-2 flex items-center gap-2 text-xs font-semibold text-slate-300">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-500 text-[10px] font-extrabold text-white">
+              {listing.owner_name.charAt(0).toUpperCase()}
+            </span>
+            Hosted by {listing.owner_name}
+          </p>
+        )}
+        <div className="mt-3 flex items-center justify-between">
+          <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-300">
+            <BedDouble size={15} className="text-brand-400" /> {listing.available}/{listing.total_slots} slots
+          </span>
+          <span className="text-xl font-extrabold text-brand-400">₱{Number(listing.price).toLocaleString()}<span className="text-xs font-medium text-slate-300">/mo</span></span>
+        </div>
+        <p className="mt-1 text-[11px] text-slate-400">Updated {timeAgo(listing.updated_at)}</p>
+      </div>
+    </Link>
+  );
+}
 
 export default function Home() {
   const [listings, setListings] = useState([]);
@@ -33,8 +87,8 @@ export default function Home() {
     return () => { cancelled = true; };
   }, [debouncedPrice, gender]);
 
-  const newest = [...listings].sort((a, b) => b.id - a.id).slice(0, 5);
-  const heading = 'mb-5 text-3xl font-extrabold text-navy-900 dark:text-white';
+  const featured = [...listings].sort((a, b) => Number(!!b.photo) - Number(!!a.photo) || b.id - a.id).slice(0, 8);
+  const newest = [...listings].sort((a, b) => b.id - a.id).slice(0, 8);
 
   return (
     <div>
@@ -47,30 +101,33 @@ export default function Home() {
           <p className="text-slate-500">No rooms match. Try a higher price or choose Anyone.</p>
         )}
 
-        {listings.length > 0 && (
+        {featured.length > 0 && (
           <Reveal>
-            <h2 className={heading}>Browse <span className="text-brand-500">rooms</span></h2>
-            <div className="flex snap-x gap-4 overflow-x-auto pb-3">
-              {listings.map((l) => (
-                <Link key={l.id} to={`/listing/${l.id}`} className="group relative h-96 w-64 shrink-0 snap-start overflow-hidden rounded-2xl bg-navy-700">
-                  {l.photo && <img src={photoUrl(l.photo)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />}
-                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-4 pt-20 font-bold text-white">{l.title}</span>
-                </Link>
-              ))}
-            </div>
+            <SectionHeader label="Handpicked for you" start="Featured" accent="rooms" count={featured.length} />
+            <Carousel ariaLabel="Featured rooms">
+              {featured.map((l) => <FeaturedCard key={l.id} listing={l} />)}
+              <Link to="/rooms" data-carousel-card
+                className="flex h-[440px] w-56 shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-brand-300 p-6 text-center font-bold text-brand-600 transition hover:bg-brand-500 hover:text-white">
+                <span className="text-3xl">→</span>Explore all rooms
+              </Link>
+            </Carousel>
           </Reveal>
         )}
 
         {newest.length > 0 && (
           <section>
-            <h2 className={heading}>Newly <span className="text-brand-500">added</span></h2>
-            <div className="flex snap-x gap-6 overflow-x-auto pb-4">
-              {newest.map((l, i) => (
-                <Reveal key={l.id} delay={i * 90} className="w-72 shrink-0 snap-start">
+            <SectionHeader label="Fresh off the market" start="Newly added" accent="rooms" count={listings.length} />
+            <Carousel ariaLabel="Newly added rooms">
+              {newest.map((l) => (
+                <div key={l.id} data-carousel-card className="w-[300px] shrink-0 snap-start sm:w-[340px]">
                   <ListingCard listing={l} />
-                </Reveal>
+                </div>
               ))}
-            </div>
+              <Link to="/rooms?sort=new" data-carousel-card
+                className="flex h-72 w-56 shrink-0 snap-start flex-col items-center justify-center gap-3 self-start rounded-2xl border-2 border-dashed border-brand-300 p-6 text-center font-bold text-brand-600 transition hover:bg-brand-500 hover:text-white">
+                <span className="text-3xl">→</span>View new listings
+              </Link>
+            </Carousel>
           </section>
         )}
       </div>

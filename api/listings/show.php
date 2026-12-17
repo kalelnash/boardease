@@ -2,7 +2,7 @@
 require __DIR__ . '/../config/bootstrap.php';
 
 $id = (int)($_GET['id'] ?? 0);
-$stmt = $pdo->prepare('SELECT * FROM listings WHERE id = ?');
+$stmt = $pdo->prepare('SELECT l.*, u.name AS owner_name FROM listings l JOIN users u ON u.id = l.owner_id WHERE l.id = ?');
 $stmt->execute([$id]);
 $listing = $stmt->fetch();
 if (!$listing) {
@@ -15,6 +15,11 @@ $isAdmin = ($_SESSION['role'] ?? '') === 'admin';
 if ($listing['status'] !== 'verified' && !$isOwner && !$isAdmin) {
     http_response_code(404);
     exit(json_encode(['error' => 'Not found']));
+}
+
+// Contact number is public only with the owner's consent.
+if (!$isOwner && !$isAdmin && empty($listing['contact_consent'])) {
+    unset($listing['contact_number']);
 }
 
 $photos = $pdo->prepare('SELECT id, path FROM photos WHERE listing_id = ?');

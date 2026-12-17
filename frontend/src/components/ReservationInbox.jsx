@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, invalidateListings } from '../api';
 import { useConfirm } from './ConfirmDialog';
-import { Loader2, Inbox } from 'lucide-react';
-
-const STATUS_STYLE = {
-  pending: 'bg-coral-100 text-coral-800',
-  approved: 'bg-lagoon-100 text-lagoon-800',
-  declined: 'bg-red-100 text-red-700',
-  cancelled: 'bg-stone-100 text-stone-500',
-};
+import { Loader2, Inbox, Check, X } from 'lucide-react';
 
 export default function ReservationInbox() {
   const [items, setItems] = useState([]);
@@ -26,7 +19,7 @@ export default function ReservationInbox() {
   const decide = async (id, decision) => {
     const msg = decision === 'approve'
       ? 'Approve this reservation? A slot will be marked as occupied.'
-      : 'Decline this reservation? The student will be notified by status change.';
+      : 'Decline this reservation? The student will see the declined status.';
     if (!(await confirm(msg))) return;
     setBusyId(id);
     try {
@@ -41,34 +34,49 @@ export default function ReservationInbox() {
   };
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-      <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold text-lagoon-950">
-        <Inbox size={18} className="text-lagoon-600" /> Pending reservation requests
-      </h2>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      {items.length === 0 && <p className="text-sm text-stone-400">No pending requests — you're all caught up.</p>}
-      <div className="space-y-2">
+    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-navy-900">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="flex items-center gap-2 text-xl font-extrabold text-navy-900 dark:text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500/10 text-brand-500">
+            <Inbox size={18} />
+          </span>
+          Reservation requests
+        </h2>
+        {items.length > 0 && (
+          <span className="rounded-full bg-brand-500 px-3 py-1 text-xs font-bold text-white">{items.length} pending</span>
+        )}
+      </div>
+      {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
+      {items.length === 0 && (
+        <p className="rounded-xl bg-slate-50 px-4 py-6 text-center text-sm font-medium text-slate-500 dark:bg-navy-800 dark:text-slate-400">
+          No pending requests — you're all caught up.
+        </p>
+      )}
+      <div className="space-y-3">
         {items.map((r) => (
-          <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-100 bg-stone-50/50 p-3">
-            <div>
-              <p className="text-sm font-medium text-stone-700">{r.student_name} <span className="text-stone-400">({r.student_email})</span></p>
-              <p className="text-xs text-stone-500">{r.listing_title} · {new Date(r.created_at.replace(' ', 'T')).toLocaleDateString()}</p>
+          <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-700 dark:bg-navy-950/40">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-navy-900 dark:text-white">
+                {r.student_name} <span className="font-medium text-slate-400">({r.student_email})</span>
+              </p>
+              <p className="mt-0.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                {r.listing_title} · {new Date(r.created_at.replace(' ', 'T')).toLocaleDateString()}
+              </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[r.status] ?? 'bg-stone-100 text-stone-500'}`}>{r.status}</span>
               <button onClick={() => decide(r.id, 'approve')} disabled={busyId === r.id}
-                className="flex items-center gap-1 rounded-lg bg-lagoon-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-lagoon-800 disabled:opacity-60">
-                {busyId === r.id && <Loader2 size={12} className="animate-spin" />} Approve
+                className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 disabled:opacity-60">
+                {busyId === r.id ? <Loader2 size={14} className="animate-spin" /> : <Check size={15} />} Approve
               </button>
               <button onClick={() => decide(r.id, 'decline')} disabled={busyId === r.id}
-                className="flex items-center gap-1 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100 disabled:opacity-60">
-                {busyId === r.id && <Loader2 size={12} className="animate-spin" />} Decline
+                className="flex items-center gap-1.5 rounded-lg border-2 border-red-200 bg-white px-4 py-2 text-sm font-bold text-red-600 transition hover:bg-red-50 active:scale-95 disabled:opacity-60 dark:border-red-500/40 dark:bg-navy-900 dark:text-red-400 dark:hover:bg-red-500/10">
+                {busyId === r.id ? <Loader2 size={14} className="animate-spin" /> : <X size={15} />} Decline
               </button>
             </div>
           </div>
         ))}
       </div>
       {dialog}
-    </div>
+    </section>
   );
 }

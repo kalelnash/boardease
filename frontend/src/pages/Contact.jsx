@@ -1,5 +1,5 @@
 // Fill in your real details. Empty ones show as a blank line.
-const CONTACTS = [['Email', ''], ['Phone', ''], ['Facebook page', '']];
+const CONTACTS = [['Email', 'cjoliva122@gmail.com'], ['Phone', '09632308191'], ['Facebook page', 'Carl Jave']];
 
 export default function Contact() {
   return (

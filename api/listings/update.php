@@ -57,6 +57,14 @@ if (array_key_exists('total_slots', $input)) {
     $clean['total_slots'] = $v;
 }
 
+require __DIR__ . '/_fields.php';
+$extra = listing_detail_fields($input);
+if (!$extra['ok']) {
+    http_response_code(422);
+    exit(json_encode(['error' => $extra['error']]));
+}
+$clean = array_merge($clean, $extra['fields']);
+
 if (!$clean) {
     echo json_encode($listing);
     exit;
@@ -73,12 +81,23 @@ if (isset($clean['total_slots']) && $clean['total_slots'] < (int)$listing['occup
     exit(json_encode(['error' => 'Check total_slots']));
 }
 
+$detailChanged = false;
+foreach (['room_type', 'water_included', 'electricity_included', 'wifi', 'private_cr', 'cooking_allowed', 'visitor_policy', 'contact_number', 'contact_consent'] as $f) {
+    if (array_key_exists($f, $extra['fields']) && $extra['fields'][$f] != $listing[$f]) { $detailChanged = true; break; }
+}
+if (array_key_exists('deposit', $extra['fields'])
+    && (float)($extra['fields']['deposit'] ?? 0) !== (float)($listing['deposit'] ?? 0)) { $detailChanged = true; }
+if (array_key_exists('curfew_time', $extra['fields'])
+    && substr((string)($extra['fields']['curfew_time'] ?? ''), 0, 5) !== substr((string)($listing['curfew_time'] ?? ''), 0, 5)) { $detailChanged = true; }
+
 $unverify = $listing['status'] === 'verified'
     && ((isset($clean['title']) && $clean['title'] !== $listing['title'])
         || (isset($clean['description']) && $clean['description'] !== $listing['description'])
         || (isset($clean['directions']) && $clean['directions'] !== $listing['directions'])
+        || (isset($clean['address']) && $clean['address'] !== $listing['address'])
         || (isset($clean['lat']) && $clean['lat'] !== (float)$listing['lat'])
-        || (isset($clean['lng']) && $clean['lng'] !== (float)$listing['lng']));
+        || (isset($clean['lng']) && $clean['lng'] !== (float)$listing['lng'])
+        || $detailChanged);
 
 $sets = [];
 $params = [];
