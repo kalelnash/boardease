@@ -70,40 +70,40 @@ export default function ListingDetails() {
         <div className="space-y-6 lg:col-span-2">
           <Reveal>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-display text-3xl font-semibold text-pine-950">{listing.title}</h1>
-              <span className="flex items-center gap-1 rounded-full bg-pine-100 px-3 py-1 text-sm font-medium text-pine-800">
+              <h1 className="font-display text-3xl font-semibold text-lagoon-950">{listing.title}</h1>
+              <span className="flex items-center gap-1 rounded-full bg-lagoon-100 px-3 py-1 text-sm font-medium text-lagoon-800">
                 <UserRound size={13} /> {GENDER_LABEL[listing.gender_policy]}
               </span>
-              <span className={`flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium ${listing.status === 'verified' ? 'bg-pine-100 text-pine-800' : 'bg-honey-100 text-honey-800'}`}>
+              <span className={`flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium ${listing.status === 'verified' ? 'bg-lagoon-100 text-lagoon-800' : 'bg-coral-100 text-coral-800'}`}>
                 <ShieldCheck size={13} /> {listing.status}
               </span>
             </div>
-            <p className="mt-2 text-3xl font-bold text-pine-700">₱{Number(listing.price).toLocaleString()}<span className="text-base font-normal text-stone-400">/month</span></p>
+            <p className="mt-2 text-3xl font-bold text-lagoon-700">₱{Number(listing.price).toLocaleString()}<span className="text-base font-normal text-stone-400">/month</span></p>
           </Reveal>
           <Reveal delay={60}>
-            <div className="rounded-3xl border border-pine-100 bg-cream p-6 shadow-md">
-              <h2 className="mb-3 font-display text-xl font-bold text-pine-950">About this place</h2>
+            <div className="rounded-3xl border border-lagoon-100 bg-cream p-6 shadow-md">
+              <h2 className="mb-3 font-display text-xl font-bold text-lagoon-950">About this place</h2>
               <p className="whitespace-pre-line text-base leading-relaxed text-stone-600">{listing.description}</p>
             </div>
           </Reveal>
           {listing.directions && (
             <Reveal delay={100}>
-              <div className="flex gap-3 rounded-3xl border border-honey-200 bg-honey-50 p-5 shadow-sm">
-                <Signpost size={22} className="mt-0.5 shrink-0 text-honey-600" />
+              <div className="flex gap-3 rounded-3xl border border-coral-200 bg-coral-50 p-5 shadow-sm">
+                <Signpost size={22} className="mt-0.5 shrink-0 text-coral-600" />
                 <div>
-                  <h2 className="font-display font-bold text-honey-900">How to find it</h2>
-                  <p className="mt-1 text-sm font-medium leading-relaxed text-honey-900/80">{listing.directions}</p>
+                  <h2 className="font-display font-bold text-coral-900">How to find it</h2>
+                  <p className="mt-1 text-sm font-medium leading-relaxed text-coral-900/80">{listing.directions}</p>
                 </div>
               </div>
             </Reveal>
           )}
           <Reveal delay={140}>
-            <div className="rounded-3xl border border-pine-100 bg-cream p-5 shadow-md">
+            <div className="rounded-3xl border border-lagoon-100 bg-cream p-5 shadow-md">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="flex items-center gap-1.5 font-display text-lg font-bold text-pine-950">
-                  <MapPin size={18} className="text-pine-600" /> Location
+                <h2 className="flex items-center gap-1.5 font-display text-lg font-bold text-lagoon-950">
+                  <MapPin size={18} className="text-lagoon-600" /> Location
                 </h2>
-                <DirectionsLink lat={listing.lat} lng={listing.lng} />
+                <DirectionsLink lat={listing.lat} lng={listing.lng} title={listing.title} directions={listing.directions} />
               </div>
               <MiniMap lat={listing.lat} lng={listing.lng} />
               <p className="mt-2 text-sm font-medium text-stone-400">{Number(listing.lat).toFixed(5)}, {Number(listing.lng).toFixed(5)}</p>
@@ -112,9 +112,9 @@ export default function ListingDetails() {
         </div>
         <div>
           <Reveal delay={80}>
-            <div className="rounded-3xl border border-pine-100 bg-cream p-5 shadow-md">
-              <p className="flex items-center gap-2 text-lg font-extrabold text-pine-950">
-                <BedDouble size={20} className="text-pine-600" />
+            <div className="rounded-3xl border border-lagoon-100 bg-cream p-5 shadow-md">
+              <p className="flex items-center gap-2 text-lg font-extrabold text-lagoon-950">
+                <BedDouble size={20} className="text-lagoon-600" />
                 {available} slot{available === 1 ? '' : 's'} available
               </p>
               <p className="mt-0.5 text-sm text-stone-500">of {listing.total_slots} total</p>
@@ -122,7 +122,7 @@ export default function ListingDetails() {
                 <button
                   onClick={reserve}
                   disabled={reserving || available <= 0 || !!myReservation}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-pine-700 px-4 py-2.5 font-extrabold text-white shadow-md shadow-pine-700/25 transition hover:bg-pine-800 disabled:cursor-not-allowed disabled:bg-stone-300"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-lagoon-700 px-4 py-2.5 font-extrabold text-white shadow-md shadow-lagoon-700/25 transition hover:bg-lagoon-800 disabled:cursor-not-allowed disabled:bg-stone-300"
                 >
                   {reserving ? <Loader2 size={16} className="animate-spin" /> : <CalendarCheck size={16} />}
                   {myReservation ? reservationLabel : available <= 0 ? 'No slots left' : reserving ? 'Sending…' : 'Request to reserve'}
@@ -130,14 +130,14 @@ export default function ListingDetails() {
               )}
               {!user && (
                 <p className="mt-4 text-sm text-stone-500">
-                  <Link to="/login" className="inline-flex items-center gap-1 font-semibold text-pine-700 underline">
+                  <Link to="/login" className="inline-flex items-center gap-1 font-semibold text-lagoon-700 underline">
                     <KeyRound size={14} /> Log in
                   </Link> as a student to reserve a slot.
                 </p>
               )}
               {user?.role === 'owner' && <p className="mt-4 text-sm text-stone-500">Owners can't reserve their own listing.</p>}
               {reserveMsg && (
-                <p className={`mt-3 flex items-start gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold ${reserveMsg.ok ? 'bg-pine-50 text-pine-800' : 'bg-red-50 text-red-700'}`}>
+                <p className={`mt-3 flex items-start gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold ${reserveMsg.ok ? 'bg-lagoon-50 text-lagoon-800' : 'bg-red-50 text-red-700'}`}>
                   {reserveMsg.ok ? <ShieldCheck size={15} className="mt-0.5 shrink-0" /> : <span className="mt-0.5">⚠</span>}
                   {reserveMsg.text}
                 </p>
@@ -149,7 +149,7 @@ export default function ListingDetails() {
       {similar.length > 0 && (
         <Reveal>
           <div className="mt-12">
-            <h2 className="mb-4 font-display text-2xl font-bold text-pine-950">Similar listings</h2>
+            <h2 className="mb-4 font-display text-2xl font-bold text-lagoon-950">Similar listings</h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {similar.map((l) => <ListingCard key={l.id} listing={l} />)}
             </div>

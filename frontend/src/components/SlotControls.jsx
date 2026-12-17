@@ -28,11 +28,11 @@ export default function SlotControls({ listing, onChanged }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="rounded-full bg-pine-50 px-2.5 py-1 text-xs font-bold text-pine-800">
+      <span className="rounded-full bg-lagoon-50 px-2.5 py-1 text-xs font-bold text-lagoon-800">
         {listing.occupied}/{listing.total_slots} occupied
       </span>
       <button onClick={() => adjust('walkin')} disabled={busy || listing.occupied >= listing.total_slots}
-        className="flex items-center gap-1 rounded-lg bg-pine-50 px-2.5 py-1.5 text-xs font-bold text-pine-700 hover:bg-pine-100 disabled:opacity-40">
+        className="flex items-center gap-1 rounded-lg bg-lagoon-50 px-2.5 py-1.5 text-xs font-bold text-lagoon-700 hover:bg-lagoon-100 disabled:opacity-40">
         {busy ? <Loader2 size={12} className="animate-spin" /> : <UserPlus size={13} />} Walk-in
       </button>
       <button onClick={() => adjust('remove')} disabled={busy || listing.occupied <= 0}

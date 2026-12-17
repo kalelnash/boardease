@@ -4,8 +4,8 @@ import { useConfirm } from './ConfirmDialog';
 import { Loader2, Inbox } from 'lucide-react';
 
 const STATUS_STYLE = {
-  pending: 'bg-honey-100 text-honey-800',
-  approved: 'bg-pine-100 text-pine-800',
+  pending: 'bg-coral-100 text-coral-800',
+  approved: 'bg-lagoon-100 text-lagoon-800',
   declined: 'bg-red-100 text-red-700',
   cancelled: 'bg-stone-100 text-stone-500',
 };
@@ -42,8 +42,8 @@ export default function ReservationInbox() {
 
   return (
     <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-      <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold text-pine-950">
-        <Inbox size={18} className="text-pine-600" /> Pending reservation requests
+      <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold text-lagoon-950">
+        <Inbox size={18} className="text-lagoon-600" /> Pending reservation requests
       </h2>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {items.length === 0 && <p className="text-sm text-stone-400">No pending requests — you're all caught up.</p>}
@@ -57,7 +57,7 @@ export default function ReservationInbox() {
             <div className="flex items-center gap-2">
               <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[r.status] ?? 'bg-stone-100 text-stone-500'}`}>{r.status}</span>
               <button onClick={() => decide(r.id, 'approve')} disabled={busyId === r.id}
-                className="flex items-center gap-1 rounded-lg bg-pine-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-pine-800 disabled:opacity-60">
+                className="flex items-center gap-1 rounded-lg bg-lagoon-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-lagoon-800 disabled:opacity-60">
                 {busyId === r.id && <Loader2 size={12} className="animate-spin" />} Approve
               </button>
               <button onClick={() => decide(r.id, 'decline')} disabled={busyId === r.id}

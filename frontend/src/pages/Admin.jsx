@@ -33,10 +33,10 @@ export default function Admin() {
 
   return (
     <div className="py-6">
-      <h1 className="font-display mb-4 text-3xl font-semibold text-pine-950">Admin</h1>
+      <h1 className="font-display mb-4 text-3xl font-semibold text-lagoon-950">Admin</h1>
       {error && <p className="text-red-600">{error}</p>}
 
-      <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-pine-900"><BadgeCheck size={18} className="text-pine-600" /> Pending listings ({pending.length})</h2>
+      <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-lagoon-900"><BadgeCheck size={18} className="text-lagoon-600" /> Pending listings ({pending.length})</h2>
       <div className="mb-8 space-y-3">
         {pending.length === 0 && <p className="text-sm text-slate-400">Nothing pending.</p>}
         {pending.map((l) => (
@@ -50,7 +50,7 @@ export default function Admin() {
             <div className="flex items-center gap-3">
               <Link to={`/listing/${l.id}`} className="text-sm text-emerald-700 underline">Preview</Link>
               <button onClick={() => verify(l.id)} disabled={busyId === l.id}
-                className="flex items-center gap-1.5 rounded-lg bg-pine-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-pine-800 disabled:opacity-60">
+                className="flex items-center gap-1.5 rounded-lg bg-lagoon-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-lagoon-800 disabled:opacity-60">
                 {busyId === l.id && <Loader2 size={14} className="animate-spin" />} Verify
               </button>
             </div>
@@ -58,7 +58,7 @@ export default function Admin() {
         ))}
       </div>
 
-      <h2 className="mb-3 mt-8 flex items-center gap-2 text-lg font-semibold text-pine-900"><Clock size={18} className="text-honey-600" /> Stale listings (no update in 14+ days)</h2>
+      <h2 className="mb-3 mt-8 flex items-center gap-2 text-lg font-semibold text-lagoon-900"><Clock size={18} className="text-coral-600" /> Stale listings (no update in 14+ days)</h2>
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
         <table className="w-full text-sm">
           <thead>

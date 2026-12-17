@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { api } from '../api';
 import FiltersBar from '../components/FiltersBar';
 import ListingCard from '../components/ListingCard';
 import Reveal from '../components/Reveal';
-import Cube3D from '../components/Cube3D';
-import { Search, ShieldCheck, MapPin, ArrowDown } from 'lucide-react';
+const House3D = lazy(() => import('../components/House3D'));
+import { Search, BadgeCheck, MapPin, ArrowDown, BedDouble, DoorOpen } from 'lucide-react';
 
 export default function Home() {
   const [listings, setListings] = useState([]);
@@ -36,79 +36,109 @@ export default function Home() {
 
   return (
     <div>
-      {/* Hero */}
-      <section className="relative -mx-4 mb-10 overflow-hidden bg-pine-950 px-4 py-14 sm:py-16">
-        <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-pine-700/40 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-honey-500/20 blur-3xl" />
-        <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center gap-8 sm:flex-row sm:justify-between">
-          <Reveal className="max-w-xl text-center sm:text-left">
-            <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-honey-500/40 bg-pine-900 px-3.5 py-1.5 text-xs font-bold tracking-wide text-honey-300">
-              <MapPin size={13} /> Tupi, South Cotabato
+      {/* Hero — asymmetric split */}
+      <section className="relative -mx-4 mb-12 overflow-hidden bg-lagoon-950 px-4 pb-16 pt-14 sm:pb-20">
+        <div className="pointer-events-none absolute -left-32 top-0 h-96 w-96 rounded-full bg-coral-500/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 right-0 h-[28rem] w-[28rem] rounded-full bg-lagoon-600/40 blur-3xl" />
+        {/* dotted texture */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.15]"
+          style={{ backgroundImage: 'radial-gradient(circle, #fbf8f0 1px, transparent 1px)', backgroundSize: '26px 26px' }}
+        />
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <Reveal>
+            <p className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-coral-400/50 bg-lagoon-900 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.18em] text-coral-300">
+              <MapPin size={13} /> Tupi · South Cotabato
             </p>
-            <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl">
-              Your next<br />
-              <span className="text-honey-400">home</span> is<br />
-              one tap away
+            <h1 className="font-display text-5xl font-extrabold leading-[0.95] tracking-tight text-white sm:text-7xl">
+              Rooms that feel<br />
+              like <span className="text-coral-400">home</span>,<br />
+              not a rental.
             </h1>
-            <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-pine-200 sm:mx-0">
-              Verified boarding houses — real photos, real prices, real rooms.
-              Reserve in one tap, no endless tricycle rides to check.
+            <p className="mt-5 max-w-md text-base leading-relaxed text-lagoon-200">
+              Every boarding house is verified by an admin — real photos,
+              real prices, real neighbors. Find yours in seconds.
             </p>
-            <a href="#listings"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-honey-400 px-6 py-3 text-sm font-extrabold text-pine-950 shadow-lg shadow-honey-500/25 transition hover:-translate-y-0.5 hover:bg-honey-300">
-              Browse homes <ArrowDown size={16} />
-            </a>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a href="#rooms"
+                className="inline-flex items-center gap-2 rounded-2xl bg-coral-500 px-6 py-3.5 text-sm font-extrabold text-white shadow-xl shadow-coral-500/30 transition hover:-translate-y-0.5 hover:bg-coral-400">
+                Browse rooms <ArrowDown size={16} />
+              </a>
+              <a href="/map"
+                className="inline-flex items-center gap-2 rounded-2xl border border-lagoon-600 bg-lagoon-900 px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-lagoon-800">
+                <MapPin size={16} className="text-coral-400" /> See the map
+              </a>
+            </div>
           </Reveal>
-          <Reveal delay={200} className="shrink-0">
-            <Cube3D size={110} />
+          <Reveal delay={250} className="flex justify-center lg:justify-end">
+            <div className="relative">
+              <div className="absolute -inset-6 rounded-full bg-coral-500/15 blur-2xl" />
+              <Suspense fallback={<div className="h-64 w-64 animate-pulse rounded-full bg-lagoon-800/40 sm:h-80 sm:w-80" />}>
+                <House3D />
+              </Suspense>
+            </div>
           </Reveal>
+        </div>
+        {/* stats strip */}
+        <div className="relative mx-auto mt-12 grid w-full max-w-6xl grid-cols-3 gap-4 border-t border-lagoon-800 pt-8">
+          {[
+            { icon: DoorOpen, value: listings.length, label: 'verified homes' },
+            { icon: BedDouble, value: totalSlots, label: 'open slots' },
+            { icon: BadgeCheck, value: '100%', label: 'admin checked' },
+          ].map(({ icon: Icon, value, label }) => (
+            <div key={label} className="text-center sm:text-left">
+              <Icon size={18} className="mx-auto text-coral-400 sm:mx-0" />
+              <p className="font-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">{value}</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-lagoon-300">{label}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      <div id="listings">
+      {/* Rooms */}
+      <div id="rooms" className="scroll-mt-20">
         <Reveal>
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div className="mb-2 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="font-display text-2xl font-semibold text-pine-950">Available rooms</h2>
-              <p className="text-sm text-stone-500">
-                {loading ? 'Checking what is available…' : `${listings.length} propert${listings.length === 1 ? 'y' : 'ies'} · ${totalSlots} slots open right now`}
-              </p>
+              <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-coral-600">Available now</p>
+              <h2 className="font-display mt-1 text-4xl font-extrabold tracking-tight text-lagoon-950">Rooms for rent</h2>
             </div>
-            <div className="flex items-center gap-1.5 text-xs font-medium text-pine-700">
-              <ShieldCheck size={14} /> Admin-verified listings only
-            </div>
+            <p className="rounded-full bg-lagoon-100 px-4 py-1.5 text-sm font-bold text-lagoon-800">
+              {loading ? '…' : `${listings.length} homes · ${totalSlots} slots open`}
+            </p>
           </div>
         </Reveal>
 
-        <Reveal>
+        <Reveal delay={60}>
           <FiltersBar maxPrice={maxPrice} gender={gender} onMaxPrice={setMaxPrice} onGender={setGender} />
         </Reveal>
 
         {loading && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="animate-pulse overflow-hidden rounded-xl border border-stone-200 bg-white">
-                <div className="aspect-[4/3] bg-stone-200" />
+              <div key={i} className="animate-pulse overflow-hidden rounded-3xl border border-lagoon-100 bg-cream">
+                <div className="aspect-[4/3] bg-lagoon-100" />
                 <div className="space-y-2 p-4">
-                  <div className="h-4 w-2/3 rounded bg-stone-200" />
-                  <div className="h-3 w-1/3 rounded bg-stone-200" />
+                  <div className="h-4 w-2/3 rounded bg-lagoon-100" />
+                  <div className="h-3 w-1/3 rounded bg-lagoon-100" />
                 </div>
               </div>
             ))}
           </div>
         )}
-        {error && <p className="py-8 text-center text-red-600">{error}</p>}
+        {error && <p className="py-8 text-center font-semibold text-red-600">{error}</p>}
         {!loading && !error && listings.length === 0 && (
-          <div className="py-14 text-center">
-            <Search size={40} className="mx-auto mb-3 text-stone-300" />
-            <p className="font-medium text-stone-600">No rooms match those filters.</p>
-            <p className="mt-1 text-sm text-stone-400">Try raising the max price or clearing the gender filter.</p>
+          <div className="rounded-3xl border border-dashed border-lagoon-300 bg-cream/60 py-16 text-center">
+            <Search size={44} className="mx-auto mb-4 text-lagoon-300" />
+            <p className="font-display text-xl font-bold text-lagoon-900">No rooms match those filters</p>
+            <p className="mt-1 text-sm font-medium text-stone-500">Try raising the max price or clearing the gender filter.</p>
           </div>
         )}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* bento-ish grid: first card featured wide on lg */}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {listings.map((l, i) => (
-            <Reveal key={l.id} delay={Math.min(i, 5) * 60}>
-              <ListingCard listing={l} />
+            <Reveal key={l.id} delay={Math.min(i, 5) * 60} className={i === 0 ? 'sm:col-span-2 lg:col-span-2' : ''}>
+              <ListingCard listing={l} featured={i === 0} />
             </Reveal>
           ))}
         </div>

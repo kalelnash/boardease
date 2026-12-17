@@ -39,9 +39,9 @@ export default function MyListings() {
   return (
     <div className="py-6">
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="font-display text-3xl font-semibold text-pine-950">My listings</h1>
+        <h1 className="font-display text-3xl font-semibold text-lagoon-950">My listings</h1>
         <button onClick={() => { setEditing(null); setShowForm(!showForm); }}
-          className="flex items-center gap-1.5 rounded-lg bg-pine-700 px-4 py-2 text-sm font-semibold text-white hover:bg-pine-800">
+          className="flex items-center gap-1.5 rounded-lg bg-lagoon-700 px-4 py-2 text-sm font-semibold text-white hover:bg-lagoon-800">
           {showForm ? 'Close form' : '+ New listing'}
         </button>
       </div>
@@ -55,7 +55,7 @@ export default function MyListings() {
       <div className="mb-8 space-y-4">
         {listings.length === 0 && <p className="text-stone-500">No listings yet — create your first one.</p>}
         {listings.map((l) => (
-          <div key={l.id} className="rounded-3xl border border-pine-100 bg-cream p-4 shadow-md">
+          <div key={l.id} className="rounded-3xl border border-lagoon-100 bg-cream p-4 shadow-md">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 {photos[l.id]?.[0] && (

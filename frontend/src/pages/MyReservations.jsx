@@ -5,8 +5,8 @@ import { useConfirm } from '../components/ConfirmDialog';
 import { Loader2, CalendarX, ArrowRight } from 'lucide-react';
 
 const STATUS_STYLE = {
-  pending: 'bg-honey-100 text-honey-800',
-  approved: 'bg-pine-100 text-pine-800',
+  pending: 'bg-coral-100 text-coral-800',
+  approved: 'bg-lagoon-100 text-lagoon-800',
   declined: 'bg-red-100 text-red-700',
   cancelled: 'bg-stone-100 text-stone-500',
 };
@@ -38,7 +38,7 @@ export default function MyReservations() {
 
   return (
     <div className="py-6">
-      <h1 className="font-display mb-1 text-3xl font-semibold text-pine-950">My reservations</h1>
+      <h1 className="font-display mb-1 text-3xl font-semibold text-lagoon-950">My reservations</h1>
       <p className="mb-5 text-sm text-stone-500">Track your room requests and cancellations.</p>
       {loading && <p className="text-stone-500">Loading…</p>}
       {error && <p className="text-red-600">{error}</p>}
@@ -46,7 +46,7 @@ export default function MyReservations() {
         <div className="py-14 text-center">
           <CalendarX size={40} className="mx-auto mb-3 text-stone-300" />
           <p className="font-medium text-stone-600">No reservations yet.</p>
-          <Link to="/" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-pine-700 underline">
+          <Link to="/" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-lagoon-700 underline">
             Browse listings <ArrowRight size={14} />
           </Link>
         </div>
@@ -55,7 +55,7 @@ export default function MyReservations() {
         {items.map((r) => (
           <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
             <div>
-              <Link to={`/listing/${r.listing_id}`} className="font-semibold text-pine-700 hover:underline">
+              <Link to={`/listing/${r.listing_id}`} className="font-semibold text-lagoon-700 hover:underline">
                 {r.title}
               </Link>
               <p className="text-sm text-stone-500">

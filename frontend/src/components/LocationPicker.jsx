@@ -48,7 +48,7 @@ export default function LocationPicker({ lat, lng, onChange }) {
 
   return (
     <div>
-      <div className="relative h-64 w-full overflow-hidden rounded-2xl border-2 border-pine-200">
+      <div className="relative h-64 w-full overflow-hidden rounded-2xl border-2 border-lagoon-200">
         <MapContainer center={center} zoom={hasPoint ? 16 : 14} className="h-full w-full">
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -59,17 +59,17 @@ export default function LocationPicker({ lat, lng, onChange }) {
         </MapContainer>
         {!hasPoint && (
           <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
-            <span className="flex items-center gap-1.5 rounded-full bg-pine-950/85 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg">
-              <MapPin size={13} className="text-honey-400" /> Tap the map to drop your pin
+            <span className="flex items-center gap-1.5 rounded-full bg-lagoon-950/85 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg">
+              <MapPin size={13} className="text-coral-400" /> Tap the map to drop your pin
             </span>
           </div>
         )}
         <button
           type="button"
           onClick={useMyLocation}
-          className="absolute bottom-3 right-3 z-[1000] flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-pine-800 shadow-md hover:bg-white"
+          className="absolute bottom-3 right-3 z-[1000] flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-lagoon-800 shadow-md hover:bg-white"
         >
-          <LocateFixed size={14} className="text-pine-600" /> Use my location
+          <LocateFixed size={14} className="text-lagoon-600" /> Use my location
         </button>
       </div>
       <p className="mt-1.5 text-xs text-stone-500">

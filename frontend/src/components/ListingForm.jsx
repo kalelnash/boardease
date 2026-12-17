@@ -64,7 +64,7 @@ export default function ListingForm({ listing, onSaved }) {
     }
   };
 
-  const input = 'mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm focus:border-pine-500 focus:outline-none focus:ring-1 focus:ring-pine-500';
+  const input = 'mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm focus:border-lagoon-500 focus:outline-none focus:ring-1 focus:ring-lagoon-500';
   const label = 'block text-sm font-medium text-stone-600';
 
   return (
@@ -101,12 +101,12 @@ export default function ListingForm({ listing, onSaved }) {
         <label className={label}>Total slots<input required type="number" min="1" value={form.total_slots} onChange={set('total_slots')} className={input} placeholder="e.g. 8" /></label>
       </div>
       {isEdit && listing.status === 'verified' && (
-        <p className="rounded-md bg-honey-50 px-3 py-2 text-xs text-honey-800">Editing the name, description, directions or location will send this listing back for admin review.</p>
+        <p className="rounded-md bg-coral-50 px-3 py-2 text-xs text-coral-800">Editing the name, description, directions or location will send this listing back for admin review.</p>
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {msg && <p className="text-sm text-pine-700">{msg}</p>}
+      {msg && <p className="text-sm text-lagoon-700">{msg}</p>}
       <button disabled={busy}
-        className="flex items-center gap-2 rounded-lg bg-pine-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-pine-800 disabled:opacity-60">
+        className="flex items-center gap-2 rounded-lg bg-lagoon-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-lagoon-800 disabled:opacity-60">
         {busy && <Loader2 size={16} className="animate-spin" />}
         {busy ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
         {busy ? 'Saving…' : isEdit ? 'Save changes' : 'Create listing'}
