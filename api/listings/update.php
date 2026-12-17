@@ -59,6 +59,17 @@ if (!$clean) {
     exit;
 }
 
+$pdo->beginTransaction();
+$stmt = $pdo->prepare('SELECT * FROM listings WHERE id = ? FOR UPDATE');
+$stmt->execute([$id]);
+$listing = $stmt->fetch();
+
+if (isset($clean['total_slots']) && $clean['total_slots'] < (int)$listing['occupied']) {
+    $pdo->rollBack();
+    http_response_code(422);
+    exit(json_encode(['error' => 'Check total_slots']));
+}
+
 $unverify = $listing['status'] === 'verified'
     && ((isset($clean['title']) && $clean['title'] !== $listing['title'])
         || (isset($clean['description']) && $clean['description'] !== $listing['description'])
@@ -72,5 +83,6 @@ if ($unverify) { $sets[] = "status = 'pending'"; }
 $params[] = $id;
 $stmt = $pdo->prepare('UPDATE listings SET ' . implode(', ', $sets) . ' WHERE id = ?');
 $stmt->execute($params);
+$pdo->commit();
 
 echo json_encode(['message' => 'Updated', 'status' => $unverify ? 'pending' : $listing['status']]);
