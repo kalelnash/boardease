@@ -13,6 +13,7 @@ import MyListings from './pages/MyListings';
 import Admin from './pages/Admin';
 import About from './pages/About';
 import Contact from './pages/Contact';
+import Favorites from './pages/Favorites';
 import Footer from './components/Footer';
 
 function RequireRole({ role, children }) {
@@ -48,6 +49,7 @@ export default function App() {
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/rooms" element={<Rooms />} />
+            <Route path="/favorites" element={<Favorites />} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
             <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />

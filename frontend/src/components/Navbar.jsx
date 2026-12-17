@@ -9,6 +9,7 @@ const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
   { to: '/map', label: 'Map' },
   { to: '/rooms', label: 'Rooms' },
+  { to: '/favorites', label: 'Favorites' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ];
