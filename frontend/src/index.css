@@ -1,8 +1,68 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  --color-paper: #faf6ef;
+  --color-pine-50: #eef6f1;
+  --color-pine-100: #d8ecdf;
+  --color-pine-200: #b3d9c1;
+  --color-pine-300: #84bfa0;
+  --color-pine-400: #559f7d;
+  --color-pine-500: #35835f;
+  --color-pine-600: #26684b;
+  --color-pine-700: #1f543d;
+  --color-pine-800: #1b4432;
+  --color-pine-900: #153726;
+  --color-pine-950: #0b2318;
+
+  --color-honey-50: #fdf4e3;
+  --color-honey-100: #fbe6c2;
+  --color-honey-200: #f6cf8a;
+  --color-honey-300: #f0b454;
+  --color-honey-400: #e99f2e;
+  --color-honey-500: #dd8615;
+  --color-honey-600: #c26810;
+  --color-honey-700: #a34d11;
+  --color-honey-800: #833d13;
+  --color-honey-900: #6d3313;
+}
+
 body {
   margin: 0;
-  background: #f8fafc;
-  color: #1e293b;
+  background: var(--color-paper);
+  color: #1c1917;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Scroll reveal — IntersectionObserver toggles .is-visible */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Leaflet polish */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #e8efe9;
+  z-index: 0;
 }

@@ -24,7 +24,8 @@ export default function MapPage() {
 
   return (
     <div className="py-6">
-      <h1 className="mb-4 text-2xl font-bold text-slate-800">Boarding houses near you</h1>
+      <h1 className="font-display mb-1 text-3xl font-semibold text-pine-950">Boarding houses near you</h1>
+      <p className="mb-4 text-sm text-stone-500">Every pin is an admin-verified listing in Tupi.</p>
       {error && <p className="text-red-600">{error}</p>}
       <div className="h-[70vh] w-full overflow-hidden rounded-xl border border-slate-200">
         <MapContainer center={CENTER} zoom={14} className="h-full w-full">

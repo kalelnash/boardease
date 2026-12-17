@@ -6,6 +6,8 @@ import { scoreListings } from '../lib/similarity';
 import PhotoGallery from '../components/PhotoGallery';
 import MiniMap from '../components/MiniMap';
 import ListingCard from '../components/ListingCard';
+import Reveal from '../components/Reveal';
+import { MapPin, BedDouble, ShieldCheck, LogIn, Loader2, ArrowRight, Signpost, UserRound } from 'lucide-react';
 
 const GENDER_LABEL = { male: 'Male', female: 'Female', mixed: 'Mixed' };
 
@@ -32,7 +34,7 @@ export default function ListingDetails() {
   }, [id, user?.role]);
 
   if (error) return <p className="py-12 text-center text-red-600">{error}</p>;
-  if (!listing) return <p className="py-12 text-center text-slate-500">Loading…</p>;
+  if (!listing) return <p className="py-12 text-center text-stone-500">Loading…</p>;
 
   const available = listing.total_slots - listing.occupied;
   const similar = scoreListings(listing, all);
@@ -61,54 +63,91 @@ export default function ListingDetails() {
     <div className="py-6">
       <PhotoGallery photos={listing.photos} />
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold text-slate-800">{listing.title}</h1>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-600">
-              {GENDER_LABEL[listing.gender_policy]}
-            </span>
-            <span className={`rounded-full px-3 py-1 text-sm font-medium ${listing.status === 'verified' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
-              {listing.status}
-            </span>
-          </div>
-          <p className="mt-2 text-3xl font-bold text-emerald-700">₱{Number(listing.price).toLocaleString()}<span className="text-base font-normal text-slate-500">/month</span></p>
-          <p className="mt-4 whitespace-pre-line text-slate-700">{listing.description}</p>
-          <div className="mt-6">
-            <h2 className="mb-2 font-semibold text-slate-800">Location</h2>
-            <MiniMap lat={listing.lat} lng={listing.lng} />
-            <p className="mt-1 text-sm text-slate-500">{Number(listing.lat).toFixed(5)}, {Number(listing.lng).toFixed(5)}</p>
-          </div>
+        <div className="space-y-6 lg:col-span-2">
+          <Reveal>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="font-display text-3xl font-semibold text-pine-950">{listing.title}</h1>
+              <span className="flex items-center gap-1 rounded-full bg-pine-100 px-3 py-1 text-sm font-medium text-pine-800">
+                <UserRound size={13} /> {GENDER_LABEL[listing.gender_policy]}
+              </span>
+              <span className={`flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium ${listing.status === 'verified' ? 'bg-pine-100 text-pine-800' : 'bg-honey-100 text-honey-800'}`}>
+                <ShieldCheck size={13} /> {listing.status}
+              </span>
+            </div>
+            <p className="mt-2 text-3xl font-bold text-pine-700">₱{Number(listing.price).toLocaleString()}<span className="text-base font-normal text-stone-400">/month</span></p>
+          </Reveal>
+          <Reveal delay={60}>
+            <div className="rounded-2xl border border-stone-200 bg-white p-5">
+              <h2 className="mb-2 font-display text-lg font-semibold text-pine-950">About this place</h2>
+              <p className="whitespace-pre-line leading-relaxed text-stone-600">{listing.description}</p>
+            </div>
+          </Reveal>
+          {listing.directions && (
+            <Reveal delay={100}>
+              <div className="flex gap-3 rounded-2xl border border-honey-200 bg-honey-50 p-5">
+                <Signpost size={20} className="mt-0.5 shrink-0 text-honey-600" />
+                <div>
+                  <h2 className="font-semibold text-honey-900">How to find it</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-honey-900/80">{listing.directions}</p>
+                </div>
+              </div>
+            </Reveal>
+          )}
+          <Reveal delay={140}>
+            <div className="rounded-2xl border border-stone-200 bg-white p-5">
+              <h2 className="mb-3 flex items-center gap-1.5 font-display text-lg font-semibold text-pine-950">
+                <MapPin size={18} className="text-pine-600" /> Location
+              </h2>
+              <MiniMap lat={listing.lat} lng={listing.lng} />
+              <p className="mt-2 text-sm text-stone-400">{Number(listing.lat).toFixed(5)}, {Number(listing.lng).toFixed(5)}</p>
+            </div>
+          </Reveal>
         </div>
-        <div className="space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-lg font-semibold text-slate-800">{available} slot{available === 1 ? '' : 's'} available</p>
-            <p className="text-sm text-slate-500">of {listing.total_slots} total</p>
-            {user?.role === 'student' && (
-              <button
-                onClick={reserve}
-                disabled={reserving || available <= 0 || !!myReservation}
-                className="mt-4 w-full rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300"
-              >
-                {myReservation ? reservationLabel : available <= 0 ? 'No slots left' : reserving ? 'Sending…' : 'Request to reserve'}
-              </button>
-            )}
-            {!user && (
-              <p className="mt-4 text-sm text-slate-500">
-                <Link to="/login" className="text-emerald-700 underline">Log in</Link> as a student to reserve a slot.
+        <div>
+          <Reveal delay={80}>
+            <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+              <p className="flex items-center gap-2 text-lg font-bold text-pine-950">
+                <BedDouble size={20} className="text-pine-600" />
+                {available} slot{available === 1 ? '' : 's'} available
               </p>
-            )}
-            {user?.role === 'owner' && <p className="mt-4 text-sm text-slate-500">Owners can't reserve their own listing.</p>}
-            {reserveMsg && <p className={`mt-3 text-sm ${reserveMsg.ok ? 'text-emerald-700' : 'text-red-600'}`}>{reserveMsg.text}</p>}
-          </div>
+              <p className="mt-0.5 text-sm text-stone-500">of {listing.total_slots} total</p>
+              {user?.role === 'student' && (
+                <button
+                  onClick={reserve}
+                  disabled={reserving || available <= 0 || !!myReservation}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-pine-700 px-4 py-2.5 font-semibold text-white hover:bg-pine-800 disabled:cursor-not-allowed disabled:bg-stone-300"
+                >
+                  {reserving && <Loader2 size={16} className="animate-spin" />}
+                  {myReservation ? reservationLabel : available <= 0 ? 'No slots left' : reserving ? 'Sending…' : 'Request to reserve'}
+                </button>
+              )}
+              {!user && (
+                <p className="mt-4 text-sm text-stone-500">
+                  <Link to="/login" className="inline-flex items-center gap-1 font-semibold text-pine-700 underline">
+                    <LogIn size={14} /> Log in
+                  </Link> as a student to reserve a slot.
+                </p>
+              )}
+              {user?.role === 'owner' && <p className="mt-4 text-sm text-stone-500">Owners can't reserve their own listing.</p>}
+              {reserveMsg && (
+                <p className={`mt-3 flex items-start gap-1.5 text-sm ${reserveMsg.ok ? 'text-pine-700' : 'text-red-600'}`}>
+                  {reserveMsg.ok ? <ShieldCheck size={15} className="mt-0.5 shrink-0" /> : <span className="mt-0.5">⚠</span>}
+                  {reserveMsg.text}
+                </p>
+              )}
+            </div>
+          </Reveal>
         </div>
       </div>
       {similar.length > 0 && (
-        <div className="mt-10">
-          <h2 className="mb-4 text-xl font-bold text-slate-800">Similar listings</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {similar.map((l) => <ListingCard key={l.id} listing={l} />)}
+        <Reveal>
+          <div className="mt-12">
+            <h2 className="mb-4 font-display text-xl font-semibold text-pine-950">Similar listings</h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {similar.map((l) => <ListingCard key={l.id} listing={l} />)}
+            </div>
           </div>
-        </div>
+        </Reveal>
       )}
     </div>
   );

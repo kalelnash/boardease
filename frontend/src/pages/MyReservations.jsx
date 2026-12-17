@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { Loader2, CalendarX, ArrowRight } from 'lucide-react';
 
 const STATUS_STYLE = {
-  pending: 'bg-amber-100 text-amber-700',
-  approved: 'bg-emerald-100 text-emerald-700',
+  pending: 'bg-honey-100 text-honey-800',
+  approved: 'bg-pine-100 text-pine-800',
   declined: 'bg-red-100 text-red-700',
-  cancelled: 'bg-slate-100 text-slate-500',
+  cancelled: 'bg-stone-100 text-stone-500',
 };
 
 export default function MyReservations() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [busyId, setBusyId] = useState(null);
 
   const load = () => {
     api('reservations/mine.php').then(setItems).catch((e) => setError(e.message)).finally(() => setLoading(false));
@@ -21,39 +23,49 @@ export default function MyReservations() {
 
   const cancel = async (id) => {
     if (!window.confirm('Cancel this reservation?')) return;
+    setBusyId(id);
     try {
       await api('reservations/cancel.php', { method: 'POST', body: { reservation_id: id } });
       load();
     } catch (e) {
       alert(e.message);
+    } finally {
+      setBusyId(null);
     }
   };
 
   return (
     <div className="py-6">
-      <h1 className="mb-4 text-2xl font-bold text-slate-800">My reservations</h1>
-      {loading && <p className="text-slate-500">Loading…</p>}
+      <h1 className="font-display mb-1 text-3xl font-semibold text-pine-950">My reservations</h1>
+      <p className="mb-5 text-sm text-stone-500">Track your room requests and cancellations.</p>
+      {loading && <p className="text-stone-500">Loading…</p>}
       {error && <p className="text-red-600">{error}</p>}
       {!loading && items.length === 0 && (
-        <p className="text-slate-500">No reservations yet. <Link to="/" className="text-emerald-700 underline">Browse listings</Link>.</p>
+        <div className="py-14 text-center">
+          <CalendarX size={40} className="mx-auto mb-3 text-stone-300" />
+          <p className="font-medium text-stone-600">No reservations yet.</p>
+          <Link to="/" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-pine-700 underline">
+            Browse listings <ArrowRight size={14} />
+          </Link>
+        </div>
       )}
       <div className="space-y-3">
         {items.map((r) => (
-          <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
+          <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
             <div>
-              <Link to={`/listing/${r.listing_id}`} className="font-semibold text-emerald-700 hover:underline">
+              <Link to={`/listing/${r.listing_id}`} className="font-semibold text-pine-700 hover:underline">
                 {r.title}
               </Link>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-stone-500">
                 ₱{Number(r.price).toLocaleString()}/mo · requested {new Date(r.created_at.replace(' ', 'T')).toLocaleDateString()}
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <span className={`rounded-full px-3 py-1 text-sm font-medium ${STATUS_STYLE[r.status]}`}>{r.status}</span>
+              <span className={`rounded-full px-3 py-1 text-sm font-medium ${STATUS_STYLE[r.status] ?? 'bg-stone-100 text-stone-500'}`}>{r.status}</span>
               {(r.status === 'pending' || r.status === 'approved') && (
-                <button onClick={() => cancel(r.id)}
-                  className="rounded-md bg-red-50 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-100">
-                  Cancel
+                <button onClick={() => cancel(r.id)} disabled={busyId === r.id}
+                  className="flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-100 disabled:opacity-60">
+                  {busyId === r.id && <Loader2 size={14} className="animate-spin" />} Cancel
                 </button>
               )}
             </div>

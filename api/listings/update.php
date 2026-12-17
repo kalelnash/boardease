@@ -24,6 +24,9 @@ foreach (['title', 'description'] as $f) {
     }
     $clean[$f] = $v;
 }
+if (array_key_exists('directions', $input)) {
+    $clean['directions'] = trim((string)$input['directions']) ?: null;
+}
 if (array_key_exists('price', $input)) {
     $v = (float)$input['price'];
     if ($v <= 0) { http_response_code(422); exit(json_encode(['error' => 'Check price'])); }
@@ -73,6 +76,7 @@ if (isset($clean['total_slots']) && $clean['total_slots'] < (int)$listing['occup
 $unverify = $listing['status'] === 'verified'
     && ((isset($clean['title']) && $clean['title'] !== $listing['title'])
         || (isset($clean['description']) && $clean['description'] !== $listing['description'])
+        || (isset($clean['directions']) && $clean['directions'] !== $listing['directions'])
         || (isset($clean['lat']) && $clean['lat'] !== (float)$listing['lat'])
         || (isset($clean['lng']) && $clean['lng'] !== (float)$listing['lng']));
 

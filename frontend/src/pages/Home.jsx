@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import FiltersBar from '../components/FiltersBar';
 import ListingCard from '../components/ListingCard';
+import Reveal from '../components/Reveal';
+import { Search, ShieldCheck, MapPin, ArrowDown } from 'lucide-react';
 
 export default function Home() {
   const [listings, setListings] = useState([]);
@@ -29,17 +31,79 @@ export default function Home() {
     return () => { cancelled = true; };
   }, [debouncedPrice, gender]);
 
+  const totalSlots = listings.reduce((sum, l) => sum + Number(l.available ?? 0), 0);
+
   return (
-    <div className="py-6">
-      <h1 className="mb-4 text-2xl font-bold text-slate-800">Find a boarding house</h1>
-      <FiltersBar maxPrice={maxPrice} gender={gender} onMaxPrice={setMaxPrice} onGender={setGender} />
-      {loading && <p className="py-8 text-center text-slate-500">Loading listings…</p>}
-      {error && <p className="py-8 text-center text-red-600">{error}</p>}
-      {!loading && !error && listings.length === 0 && (
-        <p className="py-8 text-center text-slate-500">No listings match your filters.</p>
-      )}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {listings.map((l) => <ListingCard key={l.id} listing={l} />)}
+    <div>
+      {/* Hero */}
+      <section className="relative -mx-4 mb-10 overflow-hidden bg-pine-950 px-4 py-16 text-center sm:py-20">
+        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-pine-700/40 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-honey-500/20 blur-3xl" />
+        <Reveal className="relative">
+          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-pine-700 bg-pine-900 px-3 py-1 text-xs font-medium text-honey-300">
+            <MapPin size={12} /> Tupi, South Cotabato
+          </p>
+          <h1 className="font-display mx-auto max-w-2xl text-4xl font-semibold leading-tight text-white sm:text-5xl">
+            Find a boarding house you can actually call <span className="text-honey-400">home</span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-base text-pine-200">
+            Every listing is verified by an admin — real photos, real prices,
+            real rooms. Reserve in one tap, no endless tricycle rides to check.
+          </p>
+          <a href="#listings"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-honey-400 px-5 py-2.5 text-sm font-bold text-pine-950 hover:bg-honey-300">
+            Browse homes <ArrowDown size={15} />
+          </a>
+        </Reveal>
+      </section>
+
+      <div id="listings">
+        <Reveal>
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-display text-2xl font-semibold text-pine-950">Available rooms</h2>
+              <p className="text-sm text-stone-500">
+                {loading ? 'Checking what is available…' : `${listings.length} propert${listings.length === 1 ? 'y' : 'ies'} · ${totalSlots} slots open right now`}
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5 text-xs font-medium text-pine-700">
+              <ShieldCheck size={14} /> Admin-verified listings only
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal>
+          <FiltersBar maxPrice={maxPrice} gender={gender} onMaxPrice={setMaxPrice} onGender={setGender} />
+        </Reveal>
+
+        {loading && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="animate-pulse overflow-hidden rounded-xl border border-stone-200 bg-white">
+                <div className="aspect-[4/3] bg-stone-200" />
+                <div className="space-y-2 p-4">
+                  <div className="h-4 w-2/3 rounded bg-stone-200" />
+                  <div className="h-3 w-1/3 rounded bg-stone-200" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {error && <p className="py-8 text-center text-red-600">{error}</p>}
+        {!loading && !error && listings.length === 0 && (
+          <div className="py-14 text-center">
+            <Search size={40} className="mx-auto mb-3 text-stone-300" />
+            <p className="font-medium text-stone-600">No rooms match those filters.</p>
+            <p className="mt-1 text-sm text-stone-400">Try raising the max price or clearing the gender filter.</p>
+          </div>
+        )}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {listings.map((l, i) => (
+            <Reveal key={l.id} delay={Math.min(i, 5) * 60}>
+              <ListingCard listing={l} />
+            </Reveal>
+          ))}
+        </div>
       </div>
     </div>
   );

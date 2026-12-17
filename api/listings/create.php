@@ -7,6 +7,7 @@ require __DIR__ . '/../middleware/role.php';
 
 $title = trim((string)($input['title'] ?? ''));
 $description = trim((string)($input['description'] ?? ''));
+$directions = trim((string)($input['directions'] ?? '')) ?: null;
 $price = $input['price'] ?? null;
 $gender = $input['gender_policy'] ?? '';
 $lat = $input['lat'] ?? null;
@@ -22,9 +23,9 @@ if ($title === '' || $description === '' || !is_numeric($price) || (float)$price
     exit(json_encode(['error' => 'Check title, description, price, gender_policy, lat, lng, total_slots']));
 }
 
-$stmt = $pdo->prepare("INSERT INTO listings (owner_id, title, description, price, gender_policy, lat, lng, total_slots, occupied, status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'pending')");
-$stmt->execute([$_SESSION['user_id'], $title, $description, (float)$price, $gender, (float)$lat, (float)$lng, (int)$total]);
+$stmt = $pdo->prepare("INSERT INTO listings (owner_id, title, description, directions, price, gender_policy, lat, lng, total_slots, occupied, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'pending')");
+$stmt->execute([$_SESSION['user_id'], $title, $description, $directions, (float)$price, $gender, (float)$lat, (float)$lng, (int)$total]);
 
 http_response_code(201);
 echo json_encode(['id' => (int)$pdo->lastInsertId()]);

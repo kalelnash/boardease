@@ -39,9 +39,9 @@ export default function MyListings() {
   return (
     <div className="py-6">
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-800">My listings</h1>
+        <h1 className="font-display text-3xl font-semibold text-pine-950">My listings</h1>
         <button onClick={() => { setEditing(null); setShowForm(!showForm); }}
-          className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+          className="flex items-center gap-1.5 rounded-lg bg-pine-700 px-4 py-2 text-sm font-semibold text-white hover:bg-pine-800">
           {showForm ? 'Close form' : '+ New listing'}
         </button>
       </div>
@@ -53,7 +53,7 @@ export default function MyListings() {
       )}
 
       <div className="mb-8 space-y-4">
-        {listings.length === 0 && <p className="text-slate-500">No listings yet — create your first one.</p>}
+        {listings.length === 0 && <p className="text-stone-500">No listings yet — create your first one.</p>}
         {listings.map((l) => (
           <div key={l.id} className="rounded-xl border border-slate-200 bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">

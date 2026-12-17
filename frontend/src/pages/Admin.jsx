@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, invalidateListings } from '../api';
+import { Loader2, ShieldCheck, Clock } from 'lucide-react';
 
 export default function Admin() {
   const [pending, setPending] = useState([]);
   const [stale, setStale] = useState([]);
   const [error, setError] = useState('');
+  const [busyId, setBusyId] = useState(null);
 
   const load = () => {
     api('admin/pending.php').then(setPending).catch((e) => setError(e.message));
@@ -14,21 +16,24 @@ export default function Admin() {
   useEffect(load, []);
 
   const verify = async (id) => {
+    setBusyId(id);
     try {
       await api('admin/verify.php', { method: 'POST', body: { listing_id: id } });
       invalidateListings();
       load();
     } catch (e) {
       alert(e.message);
+    } finally {
+      setBusyId(null);
     }
   };
 
   return (
     <div className="py-6">
-      <h1 className="mb-4 text-2xl font-bold text-slate-800">Admin</h1>
+      <h1 className="font-display mb-4 text-3xl font-semibold text-pine-950">Admin</h1>
       {error && <p className="text-red-600">{error}</p>}
 
-      <h2 className="mb-3 text-lg font-semibold text-slate-700">Pending listings ({pending.length})</h2>
+      <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-pine-900"><ShieldCheck size={18} className="text-pine-600" /> Pending listings ({pending.length})</h2>
       <div className="mb-8 space-y-3">
         {pending.length === 0 && <p className="text-sm text-slate-400">Nothing pending.</p>}
         {pending.map((l) => (
@@ -41,16 +46,16 @@ export default function Admin() {
             </div>
             <div className="flex items-center gap-3">
               <Link to={`/listing/${l.id}`} className="text-sm text-emerald-700 underline">Preview</Link>
-              <button onClick={() => verify(l.id)}
-                className="rounded-lg bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-700">
-                Verify
+              <button onClick={() => verify(l.id)} disabled={busyId === l.id}
+                className="flex items-center gap-1.5 rounded-lg bg-pine-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-pine-800 disabled:opacity-60">
+                {busyId === l.id && <Loader2 size={14} className="animate-spin" />} Verify
               </button>
             </div>
           </div>
         ))}
       </div>
 
-      <h2 className="mb-3 text-lg font-semibold text-slate-700">Stale listings (no update in 14+ days)</h2>
+      <h2 className="mb-3 mt-8 flex items-center gap-2 text-lg font-semibold text-pine-900"><Clock size={18} className="text-honey-600" /> Stale listings (no update in 14+ days)</h2>
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
         <table className="w-full text-sm">
           <thead>

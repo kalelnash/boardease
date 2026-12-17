@@ -9,6 +9,7 @@ import Register from './pages/Register';
 import MyReservations from './pages/MyReservations';
 import MyListings from './pages/MyListings';
 import Admin from './pages/Admin';
+import Footer from './components/Footer';
 
 function RequireRole({ role, children }) {
   const { user, loading } = useAuth();
@@ -43,6 +44,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
+        <Footer />
       </BrowserRouter>
     </AuthProvider>
   );

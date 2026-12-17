@@ -1,11 +1,16 @@
 import { useState } from 'react';
 import { api } from '../api';
+import LocationPicker from './LocationPicker';
+import { Loader2, MapPin, AlignLeft } from 'lucide-react';
+
+const EMPTY = { title: '', description: '', directions: '', price: '', gender_policy: 'mixed', lat: '', lng: '', total_slots: '' };
 
 export default function ListingForm({ listing, onSaved }) {
   const isEdit = !!listing;
   const [form, setForm] = useState({
     title: listing?.title ?? '',
     description: listing?.description ?? '',
+    directions: listing?.directions ?? '',
     price: listing?.price ?? '',
     gender_policy: listing?.gender_policy ?? 'mixed',
     lat: listing?.lat ?? '',
@@ -17,6 +22,7 @@ export default function ListingForm({ listing, onSaved }) {
   const [busy, setBusy] = useState(false);
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const setLocation = (lat, lng) => setForm((f) => ({ ...f, lat, lng }));
 
   const submit = async (e) => {
     e.preventDefault();
@@ -26,6 +32,7 @@ export default function ListingForm({ listing, onSaved }) {
     const body = {
       title: form.title,
       description: form.description,
+      directions: form.directions,
       price: Number(form.price),
       gender_policy: form.gender_policy,
       lat: Number(form.lat),
@@ -41,7 +48,7 @@ export default function ListingForm({ listing, onSaved }) {
       } else {
         await api('listings/create.php', { method: 'POST', body });
         setMsg('Listing created — pending admin review.');
-        setForm({ title: '', description: '', price: '', gender_policy: 'mixed', lat: '', lng: '', total_slots: '' });
+        setForm(EMPTY);
       }
       onSaved?.();
     } catch (err) {
@@ -51,34 +58,50 @@ export default function ListingForm({ listing, onSaved }) {
     }
   };
 
-  const input = 'mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm';
-  const label = 'block text-sm font-medium text-slate-600';
+  const input = 'mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm focus:border-pine-500 focus:outline-none focus:ring-1 focus:ring-pine-500';
+  const label = 'block text-sm font-medium text-stone-600';
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+    <form onSubmit={submit} className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className={label}>Title<input required value={form.title} onChange={set('title')} className={input} /></label>
-        <label className={label}>Price (₱/month)<input required type="number" min="1" step="0.01" value={form.price} onChange={set('price')} className={input} /></label>
+        <label className={label}>Boarding house name<input required value={form.title} onChange={set('title')} className={input} placeholder="e.g. Maria's Bedspace" /></label>
+        <label className={label}>Price (₱/month)<input required type="number" min="1" step="0.01" value={form.price} onChange={set('price')} className={input} placeholder="2500" /></label>
       </div>
-      <label className={label}>Description<textarea required rows={3} value={form.description} onChange={set('description')} className={input} /></label>
-      <div className="grid gap-3 sm:grid-cols-4">
-        <label className={label}>Gender
+      <label className={label}>
+        <span className="flex items-center gap-1.5"><AlignLeft size={14} /> About the place</span>
+        <textarea required rows={3} value={form.description} onChange={set('description')} className={input}
+          placeholder="Quiet room, fast wifi, 24/7 water and electricity…" />
+      </label>
+      <label className={label}>
+        <span className="flex items-center gap-1.5"><MapPin size={14} /> How to find it (optional)</span>
+        <input value={form.directions} onChange={set('directions')} className={input}
+          placeholder="e.g. In front of CHED Tupi, second floor, yellow gate" />
+        <span className="mt-0.5 block text-xs font-normal text-stone-400">Shown to students so they can locate the house easily.</span>
+      </label>
+      <div>
+        <p className={label}>Location — click the map to drop a pin</p>
+        <div className="mt-1">
+          <LocationPicker lat={form.lat} lng={form.lng} onChange={setLocation} />
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className={label}>Who can stay
           <select value={form.gender_policy} onChange={set('gender_policy')} className={input}>
-            <option value="female">Female</option>
-            <option value="male">Male</option>
-            <option value="mixed">Mixed</option>
+            <option value="female">Female only</option>
+            <option value="male">Male only</option>
+            <option value="mixed">Mixed / anyone</option>
           </select>
         </label>
-        <label className={label}>Latitude<input required type="number" step="any" value={form.lat} onChange={set('lat')} className={input} /></label>
-        <label className={label}>Longitude<input required type="number" step="any" value={form.lng} onChange={set('lng')} className={input} /></label>
-        <label className={label}>Total slots<input required type="number" min="1" value={form.total_slots} onChange={set('total_slots')} className={input} /></label>
+        <label className={label}>Total slots<input required type="number" min="1" value={form.total_slots} onChange={set('total_slots')} className={input} placeholder="e.g. 8" /></label>
       </div>
       {isEdit && listing.status === 'verified' && (
-        <p className="text-xs text-amber-600">Editing title, description or location will send this listing back for admin review.</p>
+        <p className="rounded-md bg-honey-50 px-3 py-2 text-xs text-honey-800">Editing the name, description, directions or location will send this listing back for admin review.</p>
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {msg && <p className="text-sm text-emerald-700">{msg}</p>}
-      <button disabled={busy} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:bg-slate-300">
+      {msg && <p className="text-sm text-pine-700">{msg}</p>}
+      <button disabled={busy}
+        className="flex items-center gap-2 rounded-lg bg-pine-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-pine-800 disabled:opacity-60">
+        {busy && <Loader2 size={16} className="animate-spin" />}
         {busy ? 'Saving…' : isEdit ? 'Save changes' : 'Create listing'}
       </button>
     </form>
