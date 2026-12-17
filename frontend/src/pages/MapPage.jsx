@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import { getListings, photoUrl } from '../api';
+import DirectionsLink from '../components/DirectionsLink';
 
 const pinIcon = L.divIcon({
   className: '',
@@ -40,8 +41,9 @@ export default function MapPage() {
                   {l.photo && <img src={photoUrl(l.photo)} alt="" className="mb-1 h-20 w-full rounded object-cover" />}
                   <strong>{l.title}</strong><br />
                   ₱{Number(l.price).toLocaleString()}/mo · {l.available} slots left
-                  <div className="mt-1">
-                    <Link to={`/listing/${l.id}`} className="text-emerald-700 underline">View details</Link>
+                  <div className="mt-1 flex items-center gap-3">
+                    <Link to={`/listing/${l.id}`} className="font-semibold text-pine-700 underline">View details</Link>
+                    <DirectionsLink lat={l.lat} lng={l.lng} className="!px-2 !py-0.5 !text-xs" />
                   </div>
                 </div>
               </Popup>

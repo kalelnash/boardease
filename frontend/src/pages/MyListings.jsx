@@ -55,7 +55,7 @@ export default function MyListings() {
       <div className="mb-8 space-y-4">
         {listings.length === 0 && <p className="text-stone-500">No listings yet — create your first one.</p>}
         {listings.map((l) => (
-          <div key={l.id} className="rounded-xl border border-slate-200 bg-white p-4">
+          <div key={l.id} className="rounded-3xl border border-pine-100 bg-cream p-4 shadow-md">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 {photos[l.id]?.[0] && (
@@ -67,7 +67,7 @@ export default function MyListings() {
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <span className={`rounded-full px-3 py-1 text-sm font-medium ${STATUS_STYLE[l.status]}`}>{l.status}</span>
+                <span className={`rounded-full px-3 py-1 text-sm font-bold ${STATUS_STYLE[l.status] ?? 'bg-stone-100 text-stone-500'}`}>{l.status}</span>
                 <SlotControls listing={l} onChanged={load} />
                 <button onClick={() => { setEditing(l); setShowForm(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                   className="rounded-md bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200">

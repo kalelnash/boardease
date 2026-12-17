@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, invalidateListings } from '../api';
+import { useConfirm } from './ConfirmDialog';
 import { Loader2, Inbox } from 'lucide-react';
 
 const STATUS_STYLE = {
@@ -13,6 +14,7 @@ export default function ReservationInbox() {
   const [items, setItems] = useState([]);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const { confirm, dialog } = useConfirm();
 
   const load = () => {
     api('reservations/inbox.php?status=pending')
@@ -22,6 +24,10 @@ export default function ReservationInbox() {
   useEffect(load, []);
 
   const decide = async (id, decision) => {
+    const msg = decision === 'approve'
+      ? 'Approve this reservation? A slot will be marked as occupied.'
+      : 'Decline this reservation? The student will be notified by status change.';
+    if (!(await confirm(msg))) return;
     setBusyId(id);
     try {
       await api('reservations/decide.php', { method: 'POST', body: { reservation_id: id, decision } });
@@ -62,6 +68,7 @@ export default function ReservationInbox() {
           </div>
         ))}
       </div>
+      {dialog}
     </div>
   );
 }

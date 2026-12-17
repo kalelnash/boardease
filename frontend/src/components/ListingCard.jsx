@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { photoUrl } from '../api';
+import DirectionsLink from './DirectionsLink';
 import { BedDouble, UserRound } from 'lucide-react';
 
 const GENDER_LABEL = { male: 'Male', female: 'Female', mixed: 'Mixed' };
@@ -7,33 +8,33 @@ const GENDER_LABEL = { male: 'Male', female: 'Female', mixed: 'Mixed' };
 export default function ListingCard({ listing }) {
   const photo = listing.photo;
   return (
-    <Link
-      to={`/listing/${listing.id}`}
-      className="group overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
-    >
-      <div className="relative aspect-[4/3] w-full bg-pine-100">
+    <div className="group flex h-full flex-col overflow-hidden rounded-3xl border border-pine-100 bg-cream shadow-md transition duration-300 hover:-translate-y-1 hover:border-pine-300 hover:shadow-xl">
+      <Link to={`/listing/${listing.id}`} className="relative block aspect-[4/3] w-full bg-pine-100">
         {photo ? (
           <img src={photoUrl(photo)} alt={listing.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-pine-400">
             <BedDouble size={44} strokeWidth={1.25} />
-            <span className="text-xs font-medium">No photo yet</span>
+            <span className="text-xs font-bold uppercase tracking-wider">No photo yet</span>
           </div>
         )}
-        <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-pine-800 backdrop-blur">
+        <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-extrabold text-pine-800 shadow-sm backdrop-blur">
           <UserRound size={12} /> {GENDER_LABEL[listing.gender_policy] ?? listing.gender_policy}
         </span>
-      </div>
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-semibold text-stone-800 transition group-hover:text-pine-700">{listing.title}</h3>
-        </div>
-        <p className="mt-1 text-xl font-bold text-pine-700">₱{Number(listing.price).toLocaleString()}<span className="text-xs font-medium text-stone-400">/mo</span></p>
-        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-stone-500">
-          <BedDouble size={14} className="text-pine-500" />
+      </Link>
+      <div className="flex flex-1 flex-col p-4">
+        <Link to={`/listing/${listing.id}`}>
+          <h3 className="font-display text-lg font-bold text-stone-900 transition hover:text-pine-700">{listing.title}</h3>
+        </Link>
+        <p className="mt-1 text-xl font-extrabold text-pine-700">₱{Number(listing.price).toLocaleString()}<span className="text-xs font-bold text-stone-400">/mo</span></p>
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-stone-500">
+          <BedDouble size={15} className="text-pine-500" />
           {listing.available} of {listing.total_slots} slots left
         </p>
+        <div className="mt-auto pt-3">
+          <DirectionsLink lat={listing.lat} lng={listing.lng} className="!px-2.5 !py-1 !text-xs" />
+        </div>
       </div>
-    </Link>
+    </div>
   );
 }

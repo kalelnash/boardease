@@ -35,10 +35,10 @@ export default function Login() {
         <p className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-pine-700 text-white">
           <HomeIcon size={22} />
         </p>
-        <h1 className="font-display text-3xl font-semibold text-pine-950">Welcome back</h1>
+        <h1 className="font-display text-4xl font-extrabold tracking-tight text-pine-950">Welcome back</h1>
         <p className="mt-1 text-sm text-stone-500">Log in to reserve or manage your listings.</p>
       </div>
-      <form onSubmit={submit} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+      <form onSubmit={submit} className="space-y-4 rounded-3xl border border-pine-100 bg-cream p-6 shadow-md">
         <label className={label}>
           <span className="flex items-center gap-1.5"><Mail size={14} /> Email</span>
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} placeholder="you@example.com" />

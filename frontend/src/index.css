@@ -2,10 +2,11 @@
 @import "leaflet/dist/leaflet.css";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
 
-  --color-paper: #faf6ef;
+  --color-paper: #f2ebdd;
+  --color-cream: #faf5ea;
   --color-pine-50: #eef6f1;
   --color-pine-100: #d8ecdf;
   --color-pine-200: #b3d9c1;
@@ -33,7 +34,7 @@
 body {
   margin: 0;
   background: var(--color-paper);
-  color: #1c1917;
+  color: #221c15;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -58,6 +59,60 @@ body {
     transform: none;
     transition: none;
   }
+}
+
+/* ---------- 3D rotating cube ---------- */
+.cube-scene {
+  perspective: 900px;
+}
+.cube {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  transform-style: preserve-3d;
+  animation:
+    cube-spin 16s linear infinite,
+    cube-float 5s ease-in-out infinite;
+}
+@keyframes cube-spin {
+  from { transform: rotateX(-18deg) rotateY(0deg); }
+  to { transform: rotateX(-18deg) rotateY(360deg); }
+}
+@keyframes cube-float {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -16px; }
+}
+.cube-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.12);
+}
+.cube-face.front  { transform: translateZ(48px); }
+.cube-face.back   { transform: rotateY(180deg) translateZ(48px); }
+.cube-face.right  { transform: rotateY(90deg) translateZ(48px); }
+.cube-face.left   { transform: rotateY(-90deg) translateZ(48px); }
+.cube-face.top    { transform: rotateX(90deg) translateZ(48px); }
+.cube-face.bottom { transform: rotateX(-90deg) translateZ(48px); }
+.cube-shadow {
+  width: 110px;
+  height: 18px;
+  margin: 18px auto 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(11, 35, 24, 0.35), transparent 70%);
+  animation: cube-shadow 5s ease-in-out infinite;
+}
+@keyframes cube-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.9; }
+  50% { transform: scaleX(0.78); opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cube, .cube-shadow { animation: none; }
 }
 
 /* Leaflet polish */

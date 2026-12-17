@@ -1,11 +1,18 @@
 import { useState } from 'react';
 import { api, invalidateListings } from '../api';
+import { useConfirm } from './ConfirmDialog';
+import { Loader2, UserPlus, UserMinus } from 'lucide-react';
 
 export default function SlotControls({ listing, onChanged }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const { confirm, dialog } = useConfirm();
 
   const adjust = async (action) => {
+    const msg = action === 'walkin'
+      ? `Add a walk-in boarder to "${listing.title}"? (${listing.occupied + 1}/${listing.total_slots} occupied)`
+      : `Remove a boarder from "${listing.title}"? This frees one slot.`;
+    if (!(await confirm(msg))) return;
     setBusy(true);
     setError('');
     try {
@@ -20,19 +27,20 @@ export default function SlotControls({ listing, onChanged }) {
   };
 
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-sm text-slate-600">
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="rounded-full bg-pine-50 px-2.5 py-1 text-xs font-bold text-pine-800">
         {listing.occupied}/{listing.total_slots} occupied
       </span>
       <button onClick={() => adjust('walkin')} disabled={busy || listing.occupied >= listing.total_slots}
-        className="rounded-md bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-40">
-        + Walk-in
+        className="flex items-center gap-1 rounded-lg bg-pine-50 px-2.5 py-1.5 text-xs font-bold text-pine-700 hover:bg-pine-100 disabled:opacity-40">
+        {busy ? <Loader2 size={12} className="animate-spin" /> : <UserPlus size={13} />} Walk-in
       </button>
       <button onClick={() => adjust('remove')} disabled={busy || listing.occupied <= 0}
-        className="rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-100 disabled:opacity-40">
-        − Remove
+        className="flex items-center gap-1 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100 disabled:opacity-40">
+        {busy ? <Loader2 size={12} className="animate-spin" /> : <UserMinus size={13} />} Remove
       </button>
-      {error && <span className="text-xs text-red-600">{error}</span>}
+      {error && <span className="text-xs font-semibold text-red-600">{error}</span>}
+      {dialog}
     </div>
   );
 }

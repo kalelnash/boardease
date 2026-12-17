@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, invalidateListings } from '../api';
-import { Loader2, ShieldCheck, Clock } from 'lucide-react';
+import { useConfirm } from '../components/ConfirmDialog';
+import { Loader2, BadgeCheck, Clock } from 'lucide-react';
 
 export default function Admin() {
   const [pending, setPending] = useState([]);
   const [stale, setStale] = useState([]);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const { confirm, dialog } = useConfirm();
 
   const load = () => {
     api('admin/pending.php').then(setPending).catch((e) => setError(e.message));
@@ -16,6 +18,7 @@ export default function Admin() {
   useEffect(load, []);
 
   const verify = async (id) => {
+    if (!(await confirm('Verify this listing? It will become publicly visible.'))) return;
     setBusyId(id);
     try {
       await api('admin/verify.php', { method: 'POST', body: { listing_id: id } });
@@ -33,7 +36,7 @@ export default function Admin() {
       <h1 className="font-display mb-4 text-3xl font-semibold text-pine-950">Admin</h1>
       {error && <p className="text-red-600">{error}</p>}
 
-      <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-pine-900"><ShieldCheck size={18} className="text-pine-600" /> Pending listings ({pending.length})</h2>
+      <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-pine-900"><BadgeCheck size={18} className="text-pine-600" /> Pending listings ({pending.length})</h2>
       <div className="mb-8 space-y-3">
         {pending.length === 0 && <p className="text-sm text-slate-400">Nothing pending.</p>}
         {pending.map((l) => (
@@ -81,6 +84,7 @@ export default function Admin() {
           </tbody>
         </table>
       </div>
+      {dialog}
     </div>
   );
 }

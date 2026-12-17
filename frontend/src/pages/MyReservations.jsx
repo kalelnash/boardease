@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { useConfirm } from '../components/ConfirmDialog';
 import { Loader2, CalendarX, ArrowRight } from 'lucide-react';
 
 const STATUS_STYLE = {
@@ -15,6 +16,7 @@ export default function MyReservations() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const { confirm, dialog } = useConfirm();
 
   const load = () => {
     api('reservations/mine.php').then(setItems).catch((e) => setError(e.message)).finally(() => setLoading(false));
@@ -22,7 +24,7 @@ export default function MyReservations() {
   useEffect(load, []);
 
   const cancel = async (id) => {
-    if (!window.confirm('Cancel this reservation?')) return;
+    if (!(await confirm('Cancel this reservation? The slot will be released if it was approved.'))) return;
     setBusyId(id);
     try {
       await api('reservations/cancel.php', { method: 'POST', body: { reservation_id: id } });
@@ -72,6 +74,7 @@ export default function MyReservations() {
           </div>
         ))}
       </div>
+      {dialog}
     </div>
   );
 }

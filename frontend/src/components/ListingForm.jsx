@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { api } from '../api';
 import LocationPicker from './LocationPicker';
-import { Loader2, MapPin, AlignLeft } from 'lucide-react';
+import { useConfirm } from './ConfirmDialog';
+import { Loader2, MapPin, AlignLeft, Save } from 'lucide-react';
 
 const EMPTY = { title: '', description: '', directions: '', price: '', gender_policy: 'mixed', lat: '', lng: '', total_slots: '' };
 
@@ -20,12 +21,17 @@ export default function ListingForm({ listing, onSaved }) {
   const [error, setError] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const { confirm, dialog } = useConfirm();
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const setLocation = (lat, lng) => setForm((f) => ({ ...f, lat, lng }));
 
   const submit = async (e) => {
     e.preventDefault();
+    const ok = await confirm(isEdit
+      ? `Save changes to "${form.title}"?${listing.status === 'verified' ? ' Editing location details will send it back for review.' : ''}`
+      : `Create listing "${form.title}"? It will be reviewed by an admin before going live.`);
+    if (!ok) return;
     setBusy(true);
     setError('');
     setMsg('');
@@ -102,8 +108,10 @@ export default function ListingForm({ listing, onSaved }) {
       <button disabled={busy}
         className="flex items-center gap-2 rounded-lg bg-pine-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-pine-800 disabled:opacity-60">
         {busy && <Loader2 size={16} className="animate-spin" />}
+        {busy ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
         {busy ? 'Saving…' : isEdit ? 'Save changes' : 'Create listing'}
       </button>
+      {dialog}
     </form>
   );
 }

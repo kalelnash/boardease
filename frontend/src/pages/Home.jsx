@@ -3,6 +3,7 @@ import { api } from '../api';
 import FiltersBar from '../components/FiltersBar';
 import ListingCard from '../components/ListingCard';
 import Reveal from '../components/Reveal';
+import Cube3D from '../components/Cube3D';
 import { Search, ShieldCheck, MapPin, ArrowDown } from 'lucide-react';
 
 export default function Home() {
@@ -36,25 +37,32 @@ export default function Home() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative -mx-4 mb-10 overflow-hidden bg-pine-950 px-4 py-16 text-center sm:py-20">
-        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-pine-700/40 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-honey-500/20 blur-3xl" />
-        <Reveal className="relative">
-          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-pine-700 bg-pine-900 px-3 py-1 text-xs font-medium text-honey-300">
-            <MapPin size={12} /> Tupi, South Cotabato
-          </p>
-          <h1 className="font-display mx-auto max-w-2xl text-4xl font-semibold leading-tight text-white sm:text-5xl">
-            Find a boarding house you can actually call <span className="text-honey-400">home</span>
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-base text-pine-200">
-            Every listing is verified by an admin — real photos, real prices,
-            real rooms. Reserve in one tap, no endless tricycle rides to check.
-          </p>
-          <a href="#listings"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-honey-400 px-5 py-2.5 text-sm font-bold text-pine-950 hover:bg-honey-300">
-            Browse homes <ArrowDown size={15} />
-          </a>
-        </Reveal>
+      <section className="relative -mx-4 mb-10 overflow-hidden bg-pine-950 px-4 py-14 sm:py-16">
+        <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-pine-700/40 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-honey-500/20 blur-3xl" />
+        <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center gap-8 sm:flex-row sm:justify-between">
+          <Reveal className="max-w-xl text-center sm:text-left">
+            <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-honey-500/40 bg-pine-900 px-3.5 py-1.5 text-xs font-bold tracking-wide text-honey-300">
+              <MapPin size={13} /> Tupi, South Cotabato
+            </p>
+            <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl">
+              Your next<br />
+              <span className="text-honey-400">home</span> is<br />
+              one tap away
+            </h1>
+            <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-pine-200 sm:mx-0">
+              Verified boarding houses — real photos, real prices, real rooms.
+              Reserve in one tap, no endless tricycle rides to check.
+            </p>
+            <a href="#listings"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-honey-400 px-6 py-3 text-sm font-extrabold text-pine-950 shadow-lg shadow-honey-500/25 transition hover:-translate-y-0.5 hover:bg-honey-300">
+              Browse homes <ArrowDown size={16} />
+            </a>
+          </Reveal>
+          <Reveal delay={200} className="shrink-0">
+            <Cube3D size={110} />
+          </Reveal>
+        </div>
       </section>
 
       <div id="listings">
