@@ -31,7 +31,7 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Navbar />
-        <main className="mx-auto w-full max-w-6xl px-4 pb-16">
+        <main className="w-full pb-16">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/listing/:id" element={<ListingDetails />} />

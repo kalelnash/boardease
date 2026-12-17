@@ -1,96 +1,154 @@
 import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { useConfirm } from './ConfirmDialog';
-import { House, MapPinned, Ticket, Store, BadgeCheck, LogOut, KeyRound, UserPlus, Menu, X } from 'lucide-react';
+import ThemeToggle from './ThemeToggle';
+import { LogOut, Menu, X } from 'lucide-react';
+
+const NAV_LINKS = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/map', label: 'Map' },
+  { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
+];
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { confirm, dialog } = useConfirm();
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const overHero = pathname === '/';
 
   const linkClass = ({ isActive }) =>
-    'flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-bold transition ' +
-    (isActive ? 'bg-lagoon-100 text-lagoon-800' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900');
+    'relative px-4 py-2 text-sm font-semibold transition ' +
+    (isActive
+      ? 'text-brand-500 after:absolute after:inset-x-4 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-brand-500'
+      : overHero
+        ? 'text-white/90 hover:text-white'
+        : 'text-navy-700 hover:text-brand-500 dark:text-slate-300 dark:hover:text-brand-400');
 
   const mobileLinkClass = ({ isActive }) =>
-    'flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition ' +
-    (isActive ? 'bg-lagoon-100 text-lagoon-800' : 'text-stone-600 hover:bg-stone-100');
+    'block rounded-xl px-4 py-3 text-sm font-semibold transition ' +
+    (isActive ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400' : 'text-navy-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800');
 
   const close = () => setOpen(false);
 
   const doLogout = async () => {
     close();
-    if (!(await confirm('Log out of your BoardEase account?'))) return;
+    if (!(await confirm('Log out of your TupiStay account?'))) return;
     await logout();
     navigate('/');
   };
 
-  const authLinks = user ? (
-    <>
-      {user.role === 'student' && <NavLink to="/reservations" onClick={close} className={mobileLinkClass}><Ticket size={16} /> My Reservations</NavLink>}
-      {user.role === 'owner' && <NavLink to="/my-listings" onClick={close} className={mobileLinkClass}><Store size={16} /> My Listings</NavLink>}
-      {user.role === 'admin' && <NavLink to="/admin" onClick={close} className={mobileLinkClass}><BadgeCheck size={16} /> Admin</NavLink>}
-      <button onClick={doLogout} className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-stone-600 hover:bg-stone-100">
-        <LogOut size={16} /> Log out ({user.name})
-      </button>
-    </>
-  ) : (
-    <>
-      <NavLink to="/login" onClick={close} className={mobileLinkClass}><KeyRound size={16} /> Log in</NavLink>
-      <NavLink to="/register" onClick={close} className={mobileLinkClass}><UserPlus size={16} /> Sign up</NavLink>
-    </>
-  );
+  const roleLink = user?.role === 'owner' ? { to: '/my-listings', label: 'My Listings' }
+    : user?.role === 'student' ? { to: '/reservations', label: 'My Reservations' }
+    : user?.role === 'admin' ? { to: '/admin', label: 'Admin' } : null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-lagoon-100 bg-cream/90 backdrop-blur">
-      <nav className="mx-auto flex w-full max-w-6xl items-center gap-1 px-4 py-2.5">
-        <Link to="/" onClick={close} className="mr-3 flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-lagoon-700 text-white shadow-md shadow-lagoon-700/30">
-            <House size={18} strokeWidth={2.2} />
+    <header className={
+      overHero
+        ? 'absolute inset-x-0 top-0 z-40'
+        : 'sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-navy-950/90'
+    }>
+      <nav className="mx-auto flex w-full max-w-[1400px] items-center gap-4 px-5 py-4 lg:px-[60px]">
+        <Link to="/" onClick={close} className="flex items-center gap-2.5">
+          <img src="/tupistay_kubo.png" alt="TupiStay logo" className="h-11 w-11 rounded-full object-cover shadow-md" />
+          <span className={`font-display text-2xl font-extrabold tracking-tight ${overHero ? 'text-white' : 'text-navy-900 dark:text-white'}`}>
+            TupiStay
           </span>
-          <span className="font-display text-xl font-extrabold tracking-tight text-lagoon-950">BoardEase</span>
         </Link>
-        <div className="hidden items-center gap-1 md:flex">
-          <NavLink to="/" end className={linkClass}><House size={15} /> Home</NavLink>
-          <NavLink to="/map" className={linkClass}><MapPinned size={15} /> Map</NavLink>
+
+        <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex">
+          {NAV_LINKS.map((l) => (
+            <NavLink key={l.to} to={l.to} end={l.end} className={linkClass}>{l.label}</NavLink>
+          ))}
         </div>
-        <div className="ml-auto hidden items-center gap-2 md:flex">
+
+        <div className="ml-auto hidden items-center gap-3 md:flex">
+          <ThemeToggle />
           {user ? (
             <>
-              {user.role === 'student' && <NavLink to="/reservations" className={linkClass}><Ticket size={15} /> Reservations</NavLink>}
-              {user.role === 'owner' && <NavLink to="/my-listings" className={linkClass}><Store size={15} /> My Listings</NavLink>}
-              {user.role === 'admin' && <NavLink to="/admin" className={linkClass}><BadgeCheck size={15} /> Admin</NavLink>}
-              <span className="hidden max-w-32 truncate px-2 text-sm font-bold text-stone-500 lg:inline" title={user.email}>{user.name}</span>
-              <button onClick={doLogout}
-                className="flex items-center gap-1.5 rounded-full bg-stone-200/70 px-3.5 py-2 text-sm font-bold text-stone-700 hover:bg-stone-300">
+              {roleLink && (
+                <NavLink
+                  to={roleLink.to}
+                  className={({ isActive }) =>
+                    'rounded-full px-4 py-2 text-sm font-semibold transition ' +
+                    (isActive ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400' : 'text-navy-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800')
+                  }
+                >
+                  {roleLink.label}
+                </NavLink>
+              )}
+              <span className={`max-w-36 truncate px-1 text-sm font-semibold ${overHero ? 'text-white/90' : 'text-navy-700 dark:text-slate-300'}`} title={user.email}>
+                {user.name}
+              </span>
+              <button
+                onClick={doLogout}
+                className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                  overHero
+                    ? 'border border-white/40 text-white hover:bg-white/10'
+                    : 'border border-slate-300 text-navy-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800'
+                }`}
+              >
                 <LogOut size={15} /> Log out
               </button>
             </>
           ) : (
             <>
-              <NavLink to="/login" className={linkClass}><KeyRound size={15} /> Log in</NavLink>
-              <NavLink to="/register" className="flex items-center gap-1.5 rounded-full bg-coral-500 px-4 py-2 text-sm font-extrabold text-white shadow-md shadow-coral-500/30 hover:bg-coral-600">
-                <UserPlus size={15} /> Sign up
+              <NavLink
+                to="/login"
+                className={({ isActive }) =>
+                  'rounded-full px-4 py-2 text-sm font-semibold transition ' +
+                  (isActive ? 'text-brand-500' : overHero ? 'text-white/90 hover:text-white' : 'text-navy-700 hover:text-brand-500 dark:text-slate-200 dark:hover:text-brand-400')
+                }
+              >
+                Login
+              </NavLink>
+              <NavLink
+                to="/register"
+                className="rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-500/30 transition hover:bg-brand-600"
+              >
+                Register
               </NavLink>
             </>
           )}
         </div>
-        <button
-          onClick={() => setOpen((o) => !o)}
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          className="ml-auto flex h-10 w-10 items-center justify-center rounded-xl text-lagoon-800 hover:bg-lagoon-50 md:hidden"
-        >
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
+
+        <div className="ml-auto flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            onClick={() => setOpen((o) => !o)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className={`flex h-10 w-10 items-center justify-center rounded-full ${overHero ? 'text-white hover:bg-white/10' : 'text-navy-800 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800'}`}
+          >
+            {open ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </nav>
+
       {open && (
-        <div className="border-t border-lagoon-100 bg-cream px-4 pb-4 pt-2 md:hidden">
+        <div className={`border-t px-5 pb-5 pt-2 md:hidden ${overHero ? 'border-white/20 bg-navy-950/80 backdrop-blur' : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-navy-950'}`}>
           <div className="flex flex-col gap-1">
-            <NavLink to="/" end onClick={close} className={mobileLinkClass}><House size={16} /> Home</NavLink>
-            <NavLink to="/map" onClick={close} className={mobileLinkClass}><MapPinned size={16} /> Map</NavLink>
-            {authLinks}
+            {NAV_LINKS.map((l) => (
+              <NavLink key={l.to} to={l.to} end={l.end} onClick={close} className={mobileLinkClass}>{l.label}</NavLink>
+            ))}
+            {user ? (
+              <>
+                {roleLink && <NavLink to={roleLink.to} onClick={close} className={mobileLinkClass}>{roleLink.label}</NavLink>}
+                <div className="mt-1 flex items-center justify-between rounded-xl bg-slate-100 px-4 py-3 dark:bg-slate-800">
+                  <span className="truncate text-sm font-semibold text-navy-800 dark:text-slate-200">{user.name}</span>
+                  <button onClick={doLogout} className="flex items-center gap-1.5 text-sm font-semibold text-brand-600 dark:text-brand-400">
+                    <LogOut size={15} /> Log out
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="mt-2 flex gap-2">
+                <NavLink to="/login" onClick={close} className="flex-1 rounded-full border border-slate-300 py-2.5 text-center text-sm font-semibold text-navy-700 dark:border-slate-700 dark:text-slate-200">Login</NavLink>
+                <NavLink to="/register" onClick={close} className="flex-1 rounded-full bg-brand-500 py-2.5 text-center text-sm font-bold text-white">Register</NavLink>
+              </div>
+            )}
           </div>
         </div>
       )}
