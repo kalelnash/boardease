@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import ListingCard from '../components/ListingCard';
 import Reveal from '../components/Reveal';
+import HomeExtras from '../components/HomeExtras';
 import Hero from '../components/Hero';
 import { Link } from 'react-router-dom';
 import { photoUrl } from '../api';
@@ -32,7 +33,7 @@ export default function Home() {
     return () => { cancelled = true; };
   }, [debouncedPrice, gender]);
 
-  const newest = [...listings].sort((a, b) => b.id - a.id);
+  const newest = [...listings].sort((a, b) => b.id - a.id).slice(0, 5);
   const heading = 'mb-5 text-3xl font-extrabold text-navy-900 dark:text-white';
 
   return (
@@ -60,17 +61,20 @@ export default function Home() {
           </Reveal>
         )}
 
-        {listings.length > 0 && (
+        {newest.length > 0 && (
           <section>
             <h2 className={heading}>Newly <span className="text-brand-500">added</span></h2>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flex snap-x gap-6 overflow-x-auto pb-4">
               {newest.map((l, i) => (
-                <Reveal key={l.id} delay={(i % 4) * 90}><ListingCard listing={l} /></Reveal>
+                <Reveal key={l.id} delay={i * 90} className="w-72 shrink-0 snap-start">
+                  <ListingCard listing={l} />
+                </Reveal>
               ))}
             </div>
           </section>
         )}
       </div>
+      <HomeExtras />
     </div>
   );
 }

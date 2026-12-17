@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
@@ -9,6 +10,8 @@ import Register from './pages/Register';
 import MyReservations from './pages/MyReservations';
 import MyListings from './pages/MyListings';
 import Admin from './pages/Admin';
+import About from './pages/About';
+import Contact from './pages/Contact';
 import Footer from './components/Footer';
 
 function RequireRole({ role, children }) {
@@ -26,15 +29,23 @@ function GuestOnly({ children }) {
   return children;
 }
 
+function Page({ children }) {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return <main key={pathname} className={`page-in w-full pb-16 ${pathname === '/' ? '' : 'pt-20'}`}>{children}</main>;
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Navbar />
-        <main className="w-full pb-16">
+        <Page>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/listing/:id" element={<ListingDetails />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
             <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />
@@ -43,7 +54,7 @@ export default function App() {
             <Route path="/admin" element={<RequireRole role="admin"><Admin /></RequireRole>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </main>
+        </Page>
         <Footer />
       </BrowserRouter>
     </AuthProvider>

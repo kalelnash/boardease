@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { useConfirm } from './ConfirmDialog';
@@ -18,7 +18,14 @@ export default function Navbar() {
   const { confirm, dialog } = useConfirm();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  const overHero = pathname === '/';
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  const overHero = pathname === '/' && !scrolled && !open;
 
   const linkClass = ({ isActive }) =>
     'relative px-4 py-2 text-sm font-semibold transition ' +
@@ -48,8 +55,8 @@ export default function Navbar() {
   return (
     <header className={
       overHero
-        ? 'absolute inset-x-0 top-0 z-40'
-        : 'sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-navy-950/90'
+        ? 'fixed inset-x-0 top-0 z-40 transition-colors duration-300'
+        : 'fixed inset-x-0 top-0 z-40 transition-colors duration-300 shadow-md border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-navy-950/90'
     }>
       <nav className="mx-auto flex w-full max-w-[1400px] items-center gap-4 px-5 py-4 lg:px-[60px]">
         <Link to="/" onClick={close} className="flex items-center gap-2.5">
