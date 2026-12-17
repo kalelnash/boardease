@@ -7,10 +7,18 @@ $stmt = $pdo->prepare('SELECT * FROM listings WHERE owner_id = ? ORDER BY id DES
 $stmt->execute([$_SESSION['user_id']]);
 $listings = $stmt->fetchAll();
 
-$photos = $pdo->prepare('SELECT id, listing_id, path FROM photos WHERE listing_id = ?');
+$photos = [];
+if ($listings) {
+    $ids = array_column($listings, 'id');
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+    $stmt = $pdo->prepare("SELECT id, listing_id, path FROM photos WHERE listing_id IN ($placeholders)");
+    $stmt->execute($ids);
+    foreach ($stmt->fetchAll() as $photo) {
+        $photos[$photo['listing_id']][] = $photo;
+    }
+}
 foreach ($listings as &$listing) {
-    $photos->execute([$listing['id']]);
-    $listing['photos'] = $photos->fetchAll();
+    $listing['photos'] = $photos[$listing['id']] ?? [];
 }
 unset($listing);
 

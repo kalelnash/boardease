@@ -114,3 +114,15 @@ Tailwind, mobile-first. Clean card UI, emerald/teal accent, neutral grays. Leafl
 - `npm run build` must pass.
 - vitest unit tests for `similarity.js`.
 - Manual browser verification of each page + role flows (documented in plan tasks).
+
+---
+
+## Design direction update (2026-12-17, deferred)
+
+User rejected the pine/honey + 3D-cube direction. When frontend work resumes, apply THIS instead:
+
+- **Reference:** airbnb.com feel — card grid, map beside listings, simple filters, large photos. Dark theme with Tailwind. Do NOT copy Airbnb's logo, name, photos, or text.
+- **Palette:** "Minimal light, one accent" was selected, but custom note says dark theme — resolve as: dark theme base with a single strong accent color (confirm exact accent when resuming).
+- **Hero:** no 3D animation — clean static hero.
+- **3D house (House3D.jsx, react-three-fiber):** remove when redesigning.
+- **Current palette tokens to replace:** lagoon-* / coral-* / paper / cream in index.css @theme.

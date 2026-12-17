@@ -13,6 +13,12 @@ if (!$stmt->fetch()) {
     exit(json_encode(['error' => 'Not found']));
 }
 
+$ctype = $_SERVER['CONTENT_TYPE'] ?? '';
+if (stripos($ctype, 'multipart/form-data') !== 0) {
+    http_response_code(422);
+    exit(json_encode(['error' => 'Expected multipart upload']));
+}
+
 $file = $_FILES['photo'] ?? null;
 if (!$file || $file['error'] !== UPLOAD_ERR_OK || $file['size'] > 5 * 1024 * 1024) {
     http_response_code(422);
