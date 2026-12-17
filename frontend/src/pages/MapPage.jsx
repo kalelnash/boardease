@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
-import { api, photoUrl } from '../api';
+import { getListings, photoUrl } from '../api';
 
 const pinIcon = L.divIcon({
   className: '',
@@ -19,7 +19,7 @@ export default function MapPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    api('listings/list.php').then(setListings).catch((e) => setError(e.message));
+    getListings().then(setListings).catch((e) => setError(e.message));
   }, []);
 
   return (

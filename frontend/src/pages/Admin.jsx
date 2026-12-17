@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../api';
+import { api, invalidateListings } from '../api';
 
 export default function Admin() {
   const [pending, setPending] = useState([]);
@@ -16,6 +16,7 @@ export default function Admin() {
   const verify = async (id) => {
     try {
       await api('admin/verify.php', { method: 'POST', body: { listing_id: id } });
+      invalidateListings();
       load();
     } catch (e) {
       alert(e.message);

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { api } from '../api';
+import { api, getListings } from '../api';
 import { useAuth } from '../auth';
 import { scoreListings } from '../lib/similarity';
 import PhotoGallery from '../components/PhotoGallery';
@@ -14,33 +14,44 @@ export default function ListingDetails() {
   const { user } = useAuth();
   const [listing, setListing] = useState(null);
   const [all, setAll] = useState([]);
+  const [myReservation, setMyReservation] = useState(null);
   const [error, setError] = useState('');
-  const [reserveMsg, setReserveMsg] = useState('');
+  const [reserveMsg, setReserveMsg] = useState(null);
   const [reserving, setReserving] = useState(false);
 
   useEffect(() => {
     api(`listings/show.php?id=${id}`)
       .then(setListing)
       .catch((e) => setError(e.status === 404 ? 'Listing not found.' : e.message));
-    api('listings/list.php').then(setAll).catch(() => {});
-  }, [id]);
+    getListings().then(setAll).catch(() => {});
+    if (user?.role === 'student') {
+      api('reservations/mine.php')
+        .then((rows) => setMyReservation(rows.find((r) => Number(r.listing_id) === Number(id) && ['pending', 'approved'].includes(r.status)) || null))
+        .catch(() => {});
+    }
+  }, [id, user?.role]);
 
   if (error) return <p className="py-12 text-center text-red-600">{error}</p>;
   if (!listing) return <p className="py-12 text-center text-slate-500">Loading…</p>;
 
   const available = listing.total_slots - listing.occupied;
   const similar = scoreListings(listing, all);
+  const reservationLabel = myReservation?.status === 'approved' ? 'Already reserved' : 'Reservation pending';
 
   const reserve = async () => {
     setReserving(true);
-    setReserveMsg('');
+    setReserveMsg(null);
     try {
       await api('reservations/create.php', { method: 'POST', body: { listing_id: Number(id) } });
-      setReserveMsg('Reservation request sent! The owner will review it.');
-      const updated = await api(`listings/show.php?id=${id}`);
+      setReserveMsg({ ok: true, text: 'Reservation request sent! The owner will review it.' });
+      const [updated, rows] = await Promise.all([
+        api(`listings/show.php?id=${id}`),
+        api('reservations/mine.php'),
+      ]);
       setListing(updated);
+      setMyReservation(rows.find((r) => Number(r.listing_id) === Number(id) && ['pending', 'approved'].includes(r.status)) || null);
     } catch (e) {
-      setReserveMsg(e.message);
+      setReserveMsg({ ok: false, text: e.message });
     } finally {
       setReserving(false);
     }
@@ -75,10 +86,10 @@ export default function ListingDetails() {
             {user?.role === 'student' && (
               <button
                 onClick={reserve}
-                disabled={reserving || available <= 0}
+                disabled={reserving || available <= 0 || !!myReservation}
                 className="mt-4 w-full rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300"
               >
-                {available <= 0 ? 'No slots left' : reserving ? 'Sending…' : 'Request to reserve'}
+                {myReservation ? reservationLabel : available <= 0 ? 'No slots left' : reserving ? 'Sending…' : 'Request to reserve'}
               </button>
             )}
             {!user && (
@@ -87,7 +98,7 @@ export default function ListingDetails() {
               </p>
             )}
             {user?.role === 'owner' && <p className="mt-4 text-sm text-slate-500">Owners can't reserve their own listing.</p>}
-            {reserveMsg && <p className="mt-3 text-sm text-emerald-700">{reserveMsg}</p>}
+            {reserveMsg && <p className={`mt-3 text-sm ${reserveMsg.ok ? 'text-emerald-700' : 'text-red-600'}`}>{reserveMsg.text}</p>}
           </div>
         </div>
       </div>

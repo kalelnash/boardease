@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api } from '../api';
+import { api, invalidateListings } from '../api';
 
 const STATUS_STYLE = {
   pending: 'bg-amber-100 text-amber-700',
@@ -22,6 +22,7 @@ export default function ReservationInbox() {
   const decide = async (id, decision) => {
     try {
       await api('reservations/decide.php', { method: 'POST', body: { reservation_id: id, decision } });
+      invalidateListings();
       load();
     } catch (e) {
       alert(e.message);

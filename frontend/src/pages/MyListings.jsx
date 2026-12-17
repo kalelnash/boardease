@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, photoUrl } from '../api';
+import { api, photoUrl, invalidateListings } from '../api';
 import ListingForm from '../components/ListingForm';
 import PhotoUpload from '../components/PhotoUpload';
 import SlotControls from '../components/SlotControls';
@@ -48,7 +48,7 @@ export default function MyListings() {
 
       {showForm && (
         <div className="mb-6">
-          <ListingForm listing={editing} onSaved={() => { setShowForm(false); setEditing(null); load(); }} />
+          <ListingForm listing={editing} onSaved={() => { setShowForm(false); setEditing(null); invalidateListings(); load(); }} />
         </div>
       )}
 

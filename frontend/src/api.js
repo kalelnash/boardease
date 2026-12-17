@@ -33,6 +33,22 @@ export async function api(path, { method = 'GET', body, formData } = {}) {
   return data;
 }
 
+let listingsCache = null;
+
+export function getListings() {
+  if (!listingsCache) {
+    listingsCache = api('listings/list.php').catch((e) => {
+      listingsCache = null;
+      throw e;
+    });
+  }
+  return listingsCache;
+}
+
+export function invalidateListings() {
+  listingsCache = null;
+}
+
 export function photoUrl(path) {
   return '/api/' + path;
 }

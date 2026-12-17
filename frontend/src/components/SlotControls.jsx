@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api } from '../api';
+import { api, invalidateListings } from '../api';
 
 export default function SlotControls({ listing, onChanged }) {
   const [busy, setBusy] = useState(false);
@@ -10,6 +10,7 @@ export default function SlotControls({ listing, onChanged }) {
     setError('');
     try {
       await api('listings/slots.php', { method: 'POST', body: { id: listing.id, action } });
+      invalidateListings();
       onChanged?.();
     } catch (e) {
       setError(e.message);

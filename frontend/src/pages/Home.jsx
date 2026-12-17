@@ -9,19 +9,25 @@ export default function Home() {
   const [error, setError] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [gender, setGender] = useState('');
+  const [debouncedPrice, setDebouncedPrice] = useState('');
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedPrice(maxPrice), 300);
+    return () => clearTimeout(t);
+  }, [maxPrice]);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     const params = new URLSearchParams();
-    if (maxPrice) params.set('max_price', maxPrice);
+    if (debouncedPrice) params.set('max_price', debouncedPrice);
     if (gender) params.set('gender', gender);
     api('listings/list.php' + (params.size ? '?' + params : ''))
       .then((data) => { if (!cancelled) setListings(data); })
       .catch((e) => { if (!cancelled) setError(e.message); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [maxPrice, gender]);
+  }, [debouncedPrice, gender]);
 
   return (
     <div className="py-6">
