@@ -7,7 +7,7 @@ export default function Footer() {
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
         <div>
           <p className="flex items-center gap-2 font-display text-xl font-semibold text-white">
-            <HomeIcon size={20} className="text-coral-400" /> BoardEase
+            <HomeIcon size={20} className="text-coral-400" /> TupiStay
           </p>
           <p className="mt-2 max-w-xs text-sm text-lagoon-200">
             Verified boarding houses in Tupi, South Cotabato — so students
@@ -31,7 +31,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-lagoon-800 py-4 text-center text-xs text-lagoon-300">
-        BoardEase · Tupi, South Cotabato
+        TupiStay · Tupi, South Cotabato
       </div>
     </footer>
   );

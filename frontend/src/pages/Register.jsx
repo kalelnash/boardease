@@ -41,7 +41,7 @@ export default function Register() {
           <HomeIcon size={22} />
         </p>
         <h1 className="font-display text-4xl font-extrabold tracking-tight text-lagoon-950">Find your next home</h1>
-        <p className="mt-1 text-sm text-stone-500">Create your free BoardEase account.</p>
+        <p className="mt-1 text-sm text-stone-500">Create your free TupiStay account.</p>
       </div>
       <form onSubmit={submit} className="space-y-4 rounded-3xl border border-lagoon-100 bg-cream p-6 shadow-md">
         <label className={label}>

@@ -4,6 +4,26 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --color-lagoon-50: var(--color-navy-50);
+  --color-lagoon-100: var(--color-navy-100);
+  --color-lagoon-200: var(--color-navy-200);
+  --color-lagoon-300: var(--color-navy-300);
+  --color-lagoon-400: var(--color-navy-400);
+  --color-lagoon-500: var(--color-navy-500);
+  --color-lagoon-600: var(--color-navy-600);
+  --color-lagoon-700: var(--color-navy-700);
+  --color-lagoon-800: var(--color-navy-800);
+  --color-lagoon-900: var(--color-navy-900);
+  --color-lagoon-950: var(--color-navy-950);
+  --color-coral-50: var(--color-brand-50);
+  --color-coral-100: var(--color-brand-100);
+  --color-coral-200: var(--color-brand-200);
+  --color-coral-300: var(--color-brand-300);
+  --color-coral-400: var(--color-brand-400);
+  --color-coral-500: var(--color-brand-500);
+  --color-coral-600: var(--color-brand-600);
+  --color-coral-700: var(--color-brand-700);
+  --color-cream: #ffffff;
   --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
 
   --color-navy-50: #f0f4fa;
@@ -73,3 +93,9 @@ body {
 .leaflet-popup-tip {
   background: #fff;
 }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes zoom { from { transform: scale(1.12); } }
+.rise { animation: rise .7s ease both; }
+.hero-zoom { animation: zoom 6s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .rise, .hero-zoom { animation: none; } }

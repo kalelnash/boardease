@@ -1,80 +1,49 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Banknote, Users } from 'lucide-react';
+import { Search } from 'lucide-react';
 
-function HeroImage() {
-  const [failed, setFailed] = useState(false);
-  if (failed) {
-    return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-slate-300 text-slate-500">
-        <Banknote size={40} strokeWidth={1.5} />
-        <span className="font-mono text-sm">hero.jpg</span>
-      </div>
-    );
-  }
-  return <img src="/images/hero.jpg" alt="Bright boarding house room" className="h-full w-full object-cover" onError={() => setFailed(true)} />;
-}
+const field = 'mt-1 w-full bg-transparent text-base font-semibold text-navy-900 outline-none';
 
 export default function Hero({ maxPrice, gender, onMaxPrice, onGender }) {
+  const [noPhoto, setNoPhoto] = useState(false);
   return (
-    <section className="relative flex min-h-[80vh] items-center justify-center overflow-hidden">
-      <HeroImage />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/35 to-black/60" />
-
-      <div className="relative z-10 mx-auto w-full max-w-4xl px-5 pb-16 pt-36 text-center">
-        <h1 className="text-4xl font-extrabold leading-tight text-blue-500 sm:text-6xl">
-          Find Your Boarding House<br />in Tupi
-        </h1>
-        <p className="mt-4 text-lg font-medium text-slate-200 sm:text-xl">
-          Verified rooms near SEAIT
-        </p>
-
-        <form
-          onSubmit={(e) => e.preventDefault()}
-          className="mx-auto mt-8 flex max-w-2xl items-center gap-2 rounded-full border-2 border-brand-400 bg-white p-2 shadow-2xl"
-        >
-          <div className="flex min-w-0 flex-1 items-center gap-2 px-3">
-            <Banknote size={18} className="shrink-0 text-brand-500" />
-            <input
-              type="number"
-              min="0"
-              inputMode="numeric"
-              placeholder="Max price / month"
-              value={maxPrice}
-              onChange={(e) => onMaxPrice(e.target.value)}
-              className="w-full bg-transparent text-sm font-medium text-navy-900 outline-none placeholder:text-slate-400"
-            />
-          </div>
-          <div className="hidden h-6 w-px bg-slate-200 sm:block" />
-          <div className="hidden items-center gap-2 px-2 sm:flex">
-            <Users size={18} className="shrink-0 text-brand-500" />
-            <select
-              value={gender}
-              onChange={(e) => onGender(e.target.value)}
-              className="bg-transparent text-sm font-medium text-navy-900 outline-none"
-            >
-              <option value="">Any gender</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="mixed">Mixed</option>
-            </select>
-          </div>
-          <button
-            type="submit"
-            aria-label="Search rooms"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white shadow-lg transition hover:bg-brand-600"
-          >
-            <Search size={20} />
-          </button>
-        </form>
-
-        <p className="mt-6 text-sm font-medium text-white/90">
-          Have a boarding house?{' '}
-          <Link to="/my-listings" className="font-bold text-brand-300 underline underline-offset-4 hover:text-brand-200">
-            List it with TupiStay
-          </Link>
-        </p>
+    <section className="relative">
+      <div className="relative flex min-h-[78vh] items-end overflow-hidden bg-navy-800">
+        {noPhoto ? (
+          <span className="absolute right-6 top-28 rounded border border-dashed border-white/50 px-4 py-2 text-sm text-white/70">hero.jpg</span>
+        ) : (
+          <img src="/images/hero.jpg" alt="" onError={() => setNoPhoto(true)} className="hero-zoom absolute inset-0 h-full w-full object-cover" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-r from-navy-950/85 via-navy-950/50 to-transparent" />
+        <div className="relative w-full px-5 pb-28 pt-32 text-white lg:px-[60px]">
+          <h1 className="rise max-w-3xl text-4xl font-extrabold leading-tight sm:text-6xl">Find your boarding house in Tupi</h1>
+          <p className="rise mt-4 text-lg text-slate-200" style={{ animationDelay: '.12s' }}>Verified rooms near SEAIT</p>
+          <p className="rise mt-6 text-sm" style={{ animationDelay: '.24s' }}>
+            Have a boarding house? <Link to="/my-listings" className="font-bold text-brand-300 underline">List it with TupiStay</Link>
+          </p>
+        </div>
       </div>
+
+      <form
+        onSubmit={(e) => { e.preventDefault(); document.getElementById('rooms').scrollIntoView({ behavior: 'smooth' }); }}
+        className="rise relative z-10 mx-5 -mt-12 grid gap-4 rounded-2xl bg-white p-5 shadow-2xl sm:grid-cols-[1fr_1fr_auto] lg:mx-[60px] lg:max-w-3xl"
+        style={{ animationDelay: '.36s' }}
+      >
+        <label className="text-xs text-slate-500">Max price per month
+          <input type="number" min="0" placeholder="Any budget" value={maxPrice} onChange={(e) => onMaxPrice(e.target.value)} className={field} />
+        </label>
+        <label className="text-xs text-slate-500">Who can stay
+          <select value={gender} onChange={(e) => onGender(e.target.value)} className={field}>
+            <option value="">Anyone</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="mixed">Mixed</option>
+          </select>
+        </label>
+        <button className="flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-7 py-3 font-bold text-white transition hover:bg-brand-600 active:scale-95">
+          <Search size={18} /> Search
+        </button>
+      </form>
     </section>
   );
 }

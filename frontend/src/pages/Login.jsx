@@ -55,7 +55,7 @@ export default function Login() {
         </button>
       </form>
       <p className="mt-5 text-center text-sm text-stone-500">
-        New to BoardEase? <Link to="/register" className="font-semibold text-lagoon-700 underline">Create an account</Link>
+        New to TupiStay? <Link to="/register" className="font-semibold text-lagoon-700 underline">Create an account</Link>
       </p>
     </div>
   );
