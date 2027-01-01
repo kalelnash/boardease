@@ -3,6 +3,13 @@ import { api, setCsrfToken, setUnauthorizedHandler } from './api';
 
 const AuthContext = createContext(null);
 
+// Where each role lands after login/register when no ?next= target applies.
+export function roleHome(role) {
+  if (role === 'owner') return '/my-listings';
+  if (role === 'admin') return '/admin';
+  return '/rooms'; // student + fallback
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -36,7 +43,7 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async ({ name, email, password, role }) => {
     await api('auth/register.php', { method: 'POST', body: { name, email, password, role } });
-    await login(email, password);
+    return login(email, password);
   }, [login]);
 
   const logout = useCallback(async () => {

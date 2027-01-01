@@ -61,5 +61,19 @@ function listing_detail_fields(array $input): array {
         else { return ['ok' => false, 'error' => 'Check contact_consent']; }
     }
 
+    if (array_key_exists('facebook_url', $input)) {
+        $v = trim((string)$input['facebook_url']);
+        if ($v === '') { $out['facebook_url'] = null; }
+        elseif (mb_strlen($v) <= 255 && preg_match('#^https?://#i', $v)) { $out['facebook_url'] = $v; }
+        else { return ['ok' => false, 'error' => 'Check facebook_url (must start with http/https)']; }
+    }
+
+    if (array_key_exists('contact_email', $input)) {
+        $v = trim((string)$input['contact_email']);
+        if ($v === '') { $out['contact_email'] = null; }
+        elseif (filter_var($v, FILTER_VALIDATE_EMAIL)) { $out['contact_email'] = $v; }
+        else { return ['ok' => false, 'error' => 'Check contact_email']; }
+    }
+
     return ['ok' => true, 'error' => '', 'fields' => $out];
 }

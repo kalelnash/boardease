@@ -1,4 +1,6 @@
 <?php
+// listings/delete.php — owner-only: delete a listing. Blocked while it has reservations. Also deletes photo rows + files.
+
 require __DIR__ . '/../config/bootstrap.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
 require __DIR__ . '/../middleware/csrf.php';

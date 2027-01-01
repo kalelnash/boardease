@@ -1,4 +1,6 @@
 <?php
+// favorites.php — logged-in users only. GET returns my favorited listing_ids; POST {listing_id, favorite} toggles. Guests get 403 and the frontend falls back to localStorage.
+
 require __DIR__ . '/config/bootstrap.php';
 $allowed = ['student', 'owner', 'admin'];
 require __DIR__ . '/middleware/role.php';

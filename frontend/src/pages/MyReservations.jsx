@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useConfirm } from '../components/ConfirmDialog';
-import { Loader2, CalendarX, ArrowRight, Ticket } from 'lucide-react';
+import { toast } from '../lib/toast';
+import { Loader2, CalendarX, ArrowRight, Ticket, Phone, Mail, ThumbsUp, MapPin, User } from '../components/icons';
 
 const STATUS_STYLE = {
   pending: 'bg-brand-50 text-brand-700 ring-1 ring-brand-200 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30',
@@ -28,16 +29,17 @@ export default function MyReservations() {
     setBusyId(id);
     try {
       await api('reservations/cancel.php', { method: 'POST', body: { reservation_id: id } });
+      toast.success('Reservation cancelled');
       load();
     } catch (e) {
-      alert(e.message);
+      toast.error(e.message || 'Cancel failed');
     } finally {
       setBusyId(null);
     }
   };
 
   return (
-    <div className="px-5 pb-16 pt-8 lg:px-[60px]">
+    <div className="px-5 pb-16 lg:px-[60px]">
       <div className="mb-8">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-500">Student</p>
         <h1 className="mt-1 text-4xl font-extrabold tracking-tight text-navy-900 dark:text-white">
@@ -75,6 +77,42 @@ export default function MyReservations() {
                   <span className="font-extrabold text-brand-600">₱{Number(r.price).toLocaleString()}</span>/mo
                   {' · '}requested {new Date(r.created_at.replace(' ', 'T')).toLocaleDateString()}
                 </p>
+                {(r.move_in_date || r.duration_months) && (
+                  <p className="mt-0.5 text-xs font-semibold text-slate-400 dark:text-slate-500">
+                    {r.move_in_date && <>Move-in: <span className="text-slate-600 dark:text-slate-300">{new Date(r.move_in_date + 'T00:00:00').toLocaleDateString()}</span></>}
+                    {r.move_in_date && r.duration_months ? ' · ' : ''}
+                    {r.duration_months && <>{r.duration_months} month{Number(r.duration_months) > 1 ? 's' : ''}</>}
+                  </p>
+                )}
+                {r.status === 'approved' && (r.owner_name || r.contact_number || r.contact_email || r.facebook_url || r.address) && (
+                  <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+                    <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                      <User size={12} /> Approved — contact {r.owner_name || 'the owner'}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm font-semibold">
+                      {r.contact_number && (
+                        <a href={`tel:${r.contact_number}`} className="flex items-center gap-1.5 text-brand-600 hover:underline dark:text-brand-400">
+                          <Phone size={14} /> {r.contact_number}
+                        </a>
+                      )}
+                      {r.contact_email && (
+                        <a href={`mailto:${r.contact_email}`} className="flex items-center gap-1.5 text-brand-600 hover:underline dark:text-brand-400">
+                          <Mail size={14} /> {r.contact_email}
+                        </a>
+                      )}
+                      {r.facebook_url && (
+                        <a href={r.facebook_url} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-brand-600 hover:underline dark:text-brand-400">
+                          <ThumbsUp size={14} /> Facebook
+                        </a>
+                      )}
+                      {r.address && (
+                        <span className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                          <MapPin size={14} /> {r.address}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
             <div className="flex items-center gap-3">

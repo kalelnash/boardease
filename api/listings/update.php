@@ -1,4 +1,6 @@
 <?php
+// listings/update.php — owner-only: edit listing fields. Editing verified content sends it back to pending (admin re-review). Uses FOR UPDATE + transaction; column names come from a whitelist, values are bound.
+
 require __DIR__ . '/../config/bootstrap.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
 require __DIR__ . '/../middleware/csrf.php';
@@ -82,7 +84,7 @@ if (isset($clean['total_slots']) && $clean['total_slots'] < (int)$listing['occup
 }
 
 $detailChanged = false;
-foreach (['room_type', 'water_included', 'electricity_included', 'wifi', 'private_cr', 'cooking_allowed', 'visitor_policy', 'contact_number', 'contact_consent'] as $f) {
+foreach (['room_type', 'water_included', 'electricity_included', 'wifi', 'private_cr', 'cooking_allowed', 'visitor_policy', 'contact_number', 'contact_consent', 'facebook_url', 'contact_email'] as $f) {
     if (array_key_exists($f, $extra['fields']) && $extra['fields'][$f] != $listing[$f]) { $detailChanged = true; break; }
 }
 if (array_key_exists('deposit', $extra['fields'])

@@ -1,25 +1,37 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
+import { api } from '../api';
 import { useConfirm } from './ConfirmDialog';
 import ThemeToggle from './ThemeToggle';
-import { LogOut, Menu, X } from 'lucide-react';
+import NotificationsBell from './NotificationsBell';
+import { toast } from '../lib/toast';
+import { LogOut, Menu, X } from './icons';
 
-const NAV_LINKS = [
+const PUBLIC_LINKS = [
   { to: '/', label: 'Home', end: true },
   { to: '/map', label: 'Map' },
   { to: '/rooms', label: 'Rooms' },
-  { to: '/favorites', label: 'Favorites' },
-  { to: '/about', label: 'About' },
-  { to: '/contact', label: 'Contact' },
 ];
+const GUEST_LINKS = [
+  { to: '/#about', label: 'About', hash: 'about' },
+  { to: '/#contact', label: 'Contact', hash: 'contact' },
+];
+const ROLE_LINKS = {
+  student: [
+    { to: '/favorites', label: 'Favorites' },
+    { to: '/reservations', label: 'My Reservations' },
+  ],
+  owner: [{ to: '/my-listings', label: 'My Listings' }],
+  admin: [{ to: '/admin', label: 'Admin Dashboard' }],
+};
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { confirm, dialog } = useConfirm();
   const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -29,13 +41,30 @@ export default function Navbar() {
   }, []);
   const overHero = pathname === '/' && !scrolled && !open;
 
+  // Pending reservation-request count for owners (badge on "My Listings")
+  const [pendingCount, setPendingCount] = useState(0);
+  useEffect(() => {
+    if (user?.role !== 'owner') return;
+    let alive = true;
+    api('reservations/inbox.php?status=pending')
+      .then((rows) => { if (alive && Array.isArray(rows)) setPendingCount(rows.length); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [user?.role, pathname]);
+
+  const badge = pendingCount > 0 && user?.role === 'owner' && (
+    <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">
+      {pendingCount > 99 ? '99+' : pendingCount}
+    </span>
+  );
+
   const linkClass = ({ isActive }) =>
-    'relative px-4 py-2 text-sm font-semibold transition ' +
+    'relative rounded-full px-4 py-2 text-sm font-semibold transition ' +
     (isActive
-      ? 'text-brand-500 after:absolute after:inset-x-4 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-brand-500'
+      ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400'
       : overHero
-        ? 'text-white/90 hover:text-white'
-        : 'text-navy-700 hover:text-brand-500 dark:text-slate-300 dark:hover:text-brand-400');
+        ? 'text-white/90 hover:bg-white/10 hover:text-white'
+        : 'text-navy-700 hover:bg-slate-100 hover:text-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-brand-400');
 
   const mobileLinkClass = ({ isActive }) =>
     'block rounded-xl px-4 py-3 text-sm font-semibold transition ' +
@@ -43,77 +72,104 @@ export default function Navbar() {
 
   const close = () => setOpen(false);
 
+  const goToSection = (section) => (e) => {
+    e.preventDefault();
+    close();
+    navigate({ pathname: '/', hash: `#${section}` });
+    let attempts = 0;
+    const scroll = () => {
+      const target = document.getElementById(section);
+      if (target) {
+        target.scrollIntoView({ behavior: 'auto', block: 'start' });
+      } else if (attempts++ < 20) {
+        setTimeout(scroll, 50);
+      }
+    };
+    scroll();
+  };
+
   const doLogout = async () => {
     close();
     if (!(await confirm('Log out of your TupiStay account?'))) return;
-    await logout();
-    navigate('/');
+    try {
+      await logout();
+      toast.success('Logged out');
+      navigate('/');
+    } catch {
+      toast.error('Logout failed');
+    }
   };
 
-  const roleLink = user?.role === 'owner' ? { to: '/my-listings', label: 'My Listings' }
-    : user?.role === 'student' ? { to: '/reservations', label: 'My Reservations' }
-    : user?.role === 'admin' ? { to: '/admin', label: 'Admin' } : null;
+  // Nav links per role: guests get About/Contact; logged-in users get role links
+  // (About/Contact stay reachable via the footer).
+  const links = !user
+    ? [...PUBLIC_LINKS, ...GUEST_LINKS]
+    : user.role === 'admin'
+      ? ROLE_LINKS.admin
+      : [...PUBLIC_LINKS, ...(ROLE_LINKS[user.role] ?? [])];
 
   return (
     <header className={
       overHero
         ? 'fixed inset-x-0 top-0 z-40 transition-colors duration-300'
-        : 'fixed inset-x-0 top-0 z-40 transition-colors duration-300 shadow-md border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-navy-950/90'
+        : 'fixed inset-x-0 top-0 z-40 border-b border-slate-200/80 bg-white/90 shadow-sm backdrop-blur-md transition-colors duration-300 dark:border-slate-800 dark:bg-navy-950/90'
     }>
-      <nav className="mx-auto flex w-full max-w-[1400px] items-center gap-4 px-5 py-4 lg:px-[60px]">
-        <Link to="/" onClick={close} className="flex items-center gap-2.5">
-          <img src="/tupistay_kubo.png" alt="TupiStay logo" className="h-11 w-11 rounded-full object-cover shadow-md" />
+      <nav className="mx-auto flex h-[72px] w-full max-w-[1400px] items-center gap-4 px-5 lg:gap-8 lg:px-[60px]">
+        {/* Logo — far left */}
+        <Link to="/" onClick={close} className="flex shrink-0 items-center gap-2.5">
+          <img src="/tupistay_kubo.png" alt="TupiStay logo" className="h-10 w-10 rounded-full object-cover shadow-md ring-2 ring-brand-500/20" />
           <span className={`font-display text-2xl font-extrabold tracking-tight ${overHero ? 'text-white' : 'text-navy-900 dark:text-white'}`}>
             TupiStay
           </span>
         </Link>
 
-        <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex">
-          {NAV_LINKS.map((l) => (
-            <NavLink key={l.to} to={l.to} end={l.end} className={linkClass}>{l.label}</NavLink>
+        {/* Center nav — grouped, true center of available space */}
+        <div className="hidden min-w-0 flex-1 items-center justify-center gap-1 md:flex">
+          {links.map((l) => (
+            l.hash ? (
+              <Link key={l.to} to={l.to} onClick={goToSection(l.hash)} className={linkClass({ isActive: pathname === '/' && hash === `#${l.hash}` })}>{l.label}</Link>
+            ) : (
+              <NavLink key={l.to} to={l.to} end={l.end} className={linkClass}>
+                {l.label}{l.to === '/my-listings' && badge}
+              </NavLink>
+            )
           ))}
         </div>
 
-        <div className="ml-auto hidden items-center gap-3 md:flex">
-          <ThemeToggle onHero={overHero} />
+        {/* Right controls — theme, account, logout grouped together */}
+        <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
+          <NotificationsBell onHero={overHero} />
+          <div className="hidden md:block">
+            <ThemeToggle onHero={overHero} />
+          </div>
           {user ? (
-            <>
-              {roleLink && (
-                <NavLink
-                  to={roleLink.to}
-                  className={({ isActive }) =>
-                    'rounded-full px-4 py-2 text-sm font-semibold transition ' +
-                    (isActive
-                      ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400'
-                      : overHero
-                        ? 'text-white/90 hover:text-white'
-                        : 'text-navy-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800')
-                  }
-                >
-                  {roleLink.label}
-                </NavLink>
-              )}
-              <span className={`max-w-36 truncate px-1 text-sm font-semibold ${overHero ? 'text-white/90' : 'text-navy-700 dark:text-slate-300'}`} title={user.email}>
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`hidden max-w-32 truncate px-2 text-sm font-semibold lg:block ${overHero ? 'text-white/90' : 'text-navy-700 dark:text-slate-300'}`}
+                title={user.email}
+              >
                 {user.name}
               </span>
               <button
                 onClick={doLogout}
-                className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                aria-label="Log out"
+                title="Log out"
+                className={`flex h-10 w-10 items-center justify-center rounded-full transition ${
                   overHero
                     ? 'border border-white/40 text-white hover:bg-white/10'
                     : 'border border-slate-300 text-navy-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800'
                 }`}
               >
-                <LogOut size={15} /> Log out
+                <LogOut size={16} />
               </button>
-            </>
+            </div>
           ) : (
-            <>
+            <div className="hidden items-center gap-2 md:flex">
               <NavLink
                 to="/login"
                 className={({ isActive }) =>
                   'rounded-full px-4 py-2 text-sm font-semibold transition ' +
-                  (isActive ? 'text-brand-500' : overHero ? 'text-white/90 hover:text-white' : 'text-navy-700 hover:text-brand-500 dark:text-slate-200 dark:hover:text-brand-400')
+                  (isActive ? 'text-brand-500' : overHero ? 'text-white/90 hover:bg-white/10 hover:text-white' : 'text-navy-700 hover:text-brand-500 dark:text-slate-200 dark:hover:text-brand-400')
                 }
               >
                 Login
@@ -124,16 +180,12 @@ export default function Navbar() {
               >
                 Register
               </NavLink>
-            </>
+            </div>
           )}
-        </div>
-
-        <div className="ml-auto flex items-center gap-2 md:hidden">
-          <ThemeToggle onHero={overHero} />
           <button
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className={`flex h-10 w-10 items-center justify-center rounded-full ${overHero ? 'text-white hover:bg-white/10' : 'text-navy-800 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800'}`}
+            className={`flex h-10 w-10 items-center justify-center rounded-full md:hidden ${overHero ? 'text-white hover:bg-white/10' : 'text-navy-800 hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800'}`}
           >
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -143,12 +195,21 @@ export default function Navbar() {
       {open && (
         <div className={`border-t px-5 pb-5 pt-2 md:hidden ${overHero ? 'border-white/20 bg-navy-950/80 backdrop-blur' : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-navy-950'}`}>
           <div className="flex flex-col gap-1">
-            {NAV_LINKS.map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.end} onClick={close} className={mobileLinkClass}>{l.label}</NavLink>
+            {links.map((l) => (
+              l.hash ? (
+                <Link key={l.to} to={l.to} onClick={goToSection(l.hash)} className={mobileLinkClass({ isActive: pathname === '/' && hash === `#${l.hash}` })}>{l.label}</Link>
+              ) : (
+                <NavLink key={l.to} to={l.to} end={l.end} onClick={close} className={mobileLinkClass}>
+                  {l.label}{l.to === '/my-listings' && badge}
+                </NavLink>
+              )
             ))}
+            <div className="mt-2 flex items-center justify-between rounded-xl border border-slate-200 px-4 py-2.5 dark:border-slate-700">
+              <span className="text-sm font-semibold text-navy-700 dark:text-slate-200">Theme</span>
+              <ThemeToggle onHero={false} />
+            </div>
             {user ? (
               <>
-                {roleLink && <NavLink to={roleLink.to} onClick={close} className={mobileLinkClass}>{roleLink.label}</NavLink>}
                 <div className="mt-1 flex items-center justify-between rounded-xl bg-slate-100 px-4 py-3 dark:bg-slate-800">
                   <span className="truncate text-sm font-semibold text-navy-800 dark:text-slate-200">{user.name}</span>
                   <button onClick={doLogout} className="flex items-center gap-1.5 text-sm font-semibold text-brand-600 dark:text-brand-400">

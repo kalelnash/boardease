@@ -1,12 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from './icons';
 
-// Scroll-snap horizontal carousel with arrow buttons.
+// Scroll-snap horizontal carousel. Arrows stay hidden until the section is
+// hovered, keyboard-focused, or the strip was just scrolled — then they fade in.
 // Touch swipe works natively via overflow-x scroll.
 export default function Carousel({ children, className = '', ariaLabel }) {
   const ref = useRef(null);
+  const timer = useRef(null);
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [active, setActive] = useState(false);
+
+  const poke = useCallback(() => {
+    setActive(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setActive(false), 1600);
+  }, []);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const update = useCallback(() => {
     const el = ref.current;
@@ -33,24 +45,31 @@ export default function Carousel({ children, className = '', ariaLabel }) {
     el.scrollBy({ left: dir * amount, behavior: 'smooth' });
   };
 
-  const btn = 'absolute top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-navy-800 shadow-lg backdrop-blur transition hover:scale-110 hover:bg-white active:scale-95 disabled:pointer-events-none disabled:opacity-0 dark:border-slate-600 dark:bg-navy-800/95 dark:text-white';
+  const show = hover || active;
+  const btn = 'absolute top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200/70 bg-white/85 text-navy-800 shadow-md backdrop-blur-sm transition hover:bg-white hover:shadow-lg focus-visible:bg-white dark:border-slate-700 dark:bg-navy-900/85 dark:text-white dark:hover:bg-navy-900';
+  // NB: no `disabled` attr — the global `button:disabled { opacity:.6 }` rule in
+  // index.css would override opacity-0 and leave the arrow half-visible.
+  const vis = (enabled) => `${btn} ${show && enabled ? 'opacity-100' : 'opacity-0'} ${enabled ? '' : 'pointer-events-none'}`;
 
   return (
-    <div className={`relative ${className}`}>
-      <button type="button" aria-label="Scroll left" onClick={() => scrollByCards(-1)} disabled={!canLeft} className={`${btn} left-3`}>
-        <ChevronLeft size={22} />
+    <div className={`relative ${className}`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      <button type="button" aria-label="Scroll left" aria-disabled={!canLeft} tabIndex={canLeft ? 0 : -1}
+        onClick={() => canLeft && scrollByCards(-1)} onFocus={poke} className={`${vis(canLeft)} left-2`}>
+        <ChevronLeft size={20} />
       </button>
       <div
         ref={ref}
-        onScroll={update}
+        onScroll={() => { update(); poke(); }}
+        onPointerDown={poke}
         role="region"
         aria-label={ariaLabel}
         className="no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-2"
       >
         {children}
       </div>
-      <button type="button" aria-label="Scroll right" onClick={() => scrollByCards(1)} disabled={!canRight} className={`${btn} right-3`}>
-        <ChevronRight size={22} />
+      <button type="button" aria-label="Scroll right" aria-disabled={!canRight} tabIndex={canRight ? 0 : -1}
+        onClick={() => canRight && scrollByCards(1)} onFocus={poke} className={`${vis(canRight)} right-2`}>
+        <ChevronRight size={20} />
       </button>
     </div>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from './icons';
 
 export default function ThemeToggle({ onHero = false }) {
   const [isDark, setIsDark] = useState(false);

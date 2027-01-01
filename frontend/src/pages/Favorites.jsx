@@ -4,7 +4,7 @@ import { getListings } from '../api';
 import { useFavorites } from '../lib/favorites';
 import ListingCard from '../components/ListingCard';
 import Reveal from '../components/Reveal';
-import { Heart, ArrowRight } from 'lucide-react';
+import { Heart, ArrowRight } from '../components/icons';
 
 export default function Favorites() {
   const { favorites } = useFavorites();
@@ -16,7 +16,7 @@ export default function Favorites() {
   const items = (all || []).filter((l) => favorites.includes(Number(l.id)));
 
   return (
-    <div className="px-5 pb-16 pt-8 lg:px-[60px]">
+    <div className="px-5 pb-16 lg:px-[60px]">
       <div className="mb-8">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-500">Saved homes</p>
         <h1 className="mt-1 text-4xl font-extrabold tracking-tight text-navy-900 dark:text-white">

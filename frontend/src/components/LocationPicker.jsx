@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
-import { MapPin, LocateFixed } from 'lucide-react';
+import { MapPin, LocateFixed } from './icons';
 
 // Tupi, South Cotabato
 const CENTER = [6.3306, 124.9516];

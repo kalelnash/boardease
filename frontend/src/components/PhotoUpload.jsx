@@ -1,7 +1,34 @@
 import { useRef, useState } from 'react';
 import { api, photoUrl } from '../api';
 import { useConfirm } from './ConfirmDialog';
-import { ImagePlus, Loader2, X } from 'lucide-react';
+import { toast } from '../lib/toast';
+import { ImagePlus, Loader2, X } from './icons';
+
+// Downscale photos before upload: max 1600px on the long side, JPEG q0.85.
+// Phone photos are often 3-8MB; this keeps them ~200-500KB so uploads are
+// fast and stay under server upload limits (PHP/InfinityFree).
+function processImage(file) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(img.src);
+      const MAX = 1600;
+      const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+      if (scale === 1 && file.size < 400 * 1024) return resolve(file); // already small
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(
+        (blob) => resolve(blob || file),
+        'image/jpeg',
+        0.85
+      );
+    };
+    img.onerror = () => { URL.revokeObjectURL(img.src); resolve(file); };
+    img.src = URL.createObjectURL(file);
+  });
+}
 
 export default function PhotoUpload({ listingId, photos, onChanged }) {
   const inputRef = useRef(null);
@@ -16,13 +43,19 @@ export default function PhotoUpload({ listingId, photos, onChanged }) {
     setError('');
     try {
       for (const file of files) {
+        const processed = await processImage(file);
+        const out = processed instanceof Blob && processed.type === 'image/jpeg'
+          ? new File([processed], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' })
+          : processed;
         const fd = new FormData();
         fd.append('listing_id', listingId);
-        fd.append('photo', file);
+        fd.append('photo', out);
         await api('listings/photos.php', { method: 'POST', formData: fd });
       }
+      toast.success('Photos uploaded');
       onChanged?.();
     } catch (err) {
+      toast.error('Upload failed');
       setError(err.message);
     } finally {
       setBusy(false);
@@ -34,8 +67,10 @@ export default function PhotoUpload({ listingId, photos, onChanged }) {
     if (!(await confirm('Delete this photo?'))) return;
     try {
       await api('listings/photo_delete.php', { method: 'POST', body: { photo_id: photo.id } });
+      toast.success('Photo deleted');
       onChanged?.();
     } catch (err) {
+      toast.error('Delete failed');
       setError(err.message);
     }
   };

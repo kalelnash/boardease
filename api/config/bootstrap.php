@@ -1,7 +1,19 @@
 <?php
+// bootstrap.php — shared setup loaded by EVERY api endpoint via require.
+// It runs before any endpoint logic, so it handles the cross-cutting concerns:
+//   1. Forces every response to be JSON.
+//   2. Installs a global exception handler so PHP errors become a clean
+//      {"error":"Server error"} 500 instead of leaking stack traces.
+//   3. Configures + starts the PHP session (login state lives here).
+//      httponly  = JS can't read the cookie (XSS protection)
+//      samesite  = cookie not sent on cross-site requests (CSRF mitigation)
+//      secure    = only sent over HTTPS (auto-enabled when deployed on HTTPS)
+//   4. Opens the PDO MySQL connection. EMULATE_PREPARES=false makes real
+//      prepared statements (SQL-injection protection). Change creds on deploy.
+//   5. Reads the JSON request body once into $input for all endpoints.
 header('Content-Type: application/json');
 set_exception_handler(function ($e) {
-    error_log($e->getMessage());
+    error_log($e->getMessage()); // real error goes to the PHP error log only
     http_response_code(500);
     echo json_encode(['error' => 'Server error']);
 });

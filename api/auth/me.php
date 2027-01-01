@@ -1,4 +1,6 @@
 <?php
+// auth/me.php — return the logged-in user profile + CSRF token. The frontend calls this on every page load to restore session state.
+
 require __DIR__ . '/../config/bootstrap.php';
 require __DIR__ . '/../middleware/auth.php';
 

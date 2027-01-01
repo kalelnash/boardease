@@ -95,10 +95,18 @@ body {
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
-@keyframes zoom { from { transform: scale(1.12); } }
+@keyframes zoom { from { transform: scale(1.18); } to { transform: scale(1.02); } }
 .rise { animation: rise .7s ease both; }
-.hero-zoom { animation: zoom 6s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .rise, .hero-zoom { animation: none; } }
+.hero-zoom { animation: zoom 16s ease-in-out infinite alternate; }
+@keyframes hero-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.hero-float { animation: hero-float 7s ease-in-out 1.8s infinite; }
+.hero-chips { animation: hero-float 5s ease-in-out 2s infinite; }
+@keyframes search-glow {
+  0%, 100% { box-shadow: 0 18px 45px -12px rgba(249, 115, 22, .35), 0 6px 20px -6px rgba(15, 23, 42, .3); }
+  50% { box-shadow: 0 26px 60px -10px rgba(249, 115, 22, .6), 0 10px 28px -6px rgba(15, 23, 42, .35); }
+}
+.search-glow { animation: search-glow 3.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .rise, .hero-zoom, .hero-float, .hero-chips, .search-glow { animation: none; } }
 
 @keyframes page-in { from { opacity: 0; } }
 .page-in { animation: page-in .4s ease both; }
@@ -107,8 +115,41 @@ body {
 .price-pin { display: inline-block; transform: translate(-50%, -100%); white-space: nowrap; border: 2px solid #fff; border-radius: 999px; background: #f97316; color: #fff; padding: 4px 10px; font-weight: 700; box-shadow: 0 4px 10px rgb(0 0 0 / .3); transition: scale .2s; }
 .price-pin:hover { scale: 1.15; }
 .price-pin.full { background: #64748b; }
-.dark .leaflet-tile { filter: brightness(.7) invert(1) contrast(1.1) hue-rotate(190deg) brightness(.9); }
+.price-pin.pin-hi { scale: 1.3; box-shadow: 0 0 0 4px rgb(249 115 22 / .45), 0 6px 14px rgb(0 0 0 / .35); }
+.seait-pin { display: inline-block; transform: translate(-50%, -50%); white-space: nowrap; border-radius: 10px; background: #14213d; color: #fff; padding: 5px 10px; font-size: 11px; font-weight: 800; letter-spacing: .04em; box-shadow: 0 4px 12px rgb(0 0 0 / .4); border: 2px solid #fff; }
+.dark .seait-pin { background: #f97316; color: #14213d; }
+.dark .leaflet-tile { filter: brightness(.72) invert(1) contrast(1.15) hue-rotate(190deg) brightness(.95) saturate(.6); }
+.dark .leaflet-container { background: #0d1526; }
 
 /* Horizontal carousels: hide scrollbar, keep swipe */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Phone-number bubble on listing cards */
+@keyframes bubble-pop {
+  from { opacity: 0; transform: translate(-50%, 6px) scale(.85); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+.bubble-pop { animation: bubble-pop .18s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .bubble-pop { animation: none; } }
+
+/* Snappy feel: press feedback and short transitions on every button and link */
+button, [role="button"], a { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled) { transition: transform .15s ease, background-color .2s ease, box-shadow .2s ease, opacity .2s ease; }
+button:not(:disabled):active { transform: scale(.96); }
+button:disabled { cursor: not-allowed; opacity: .6; }
+:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
+html { scroll-behavior: smooth; }
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+.skeleton { border-radius: 16px; background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+.dark .skeleton { background: linear-gradient(90deg, #14213d 25%, #1b3257 50%, #14213d 75%); background-size: 200% 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .skeleton { animation: none; } button:not(:disabled):active { transform: none; } }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(16px) scale(.94); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(20px); } }
+.fade-in { animation: fade-in .2s ease both; }
+.dialog-in { animation: dialog-in .28s cubic-bezier(.2,.9,.3,1.2) both; }
+.toast-in { animation: toast-in .3s ease both; }
+@media (prefers-reduced-motion: reduce) { .fade-in, .dialog-in, .toast-in { animation: none; } }

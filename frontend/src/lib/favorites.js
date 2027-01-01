@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { api } from '../api';
 import { useAuth } from '../auth';
+import { toast } from './toast';
 
 // Favorites: server-backed for logged-in users, localStorage for guests.
 const KEY = 'tupistay-favorites';
@@ -40,17 +41,26 @@ export function useFavorites() {
     id = Number(id);
     if (user) {
       const cur = serverIds ?? [];
+      const adding = !cur.includes(id);
       const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
       setServerIds(next);
       try {
-        await api('favorites.php', { method: 'POST', body: { listing_id: id, favorite: !cur.includes(id) } });
+        await api('favorites.php', { method: 'POST', body: { listing_id: id, favorite: adding } });
+        toast.success(adding ? 'Added to favorites' : 'Removed from favorites');
       } catch {
         setServerIds(cur);
+        toast.error('Favorite failed');
       }
       return;
     }
     const cur = readLocal();
-    writeLocal(cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]);
+    const adding = !cur.includes(id);
+    try {
+      writeLocal(adding ? [...cur, id] : cur.filter((x) => x !== id));
+      toast.success(adding ? 'Added to favorites' : 'Removed from favorites');
+    } catch {
+      toast.error('Favorite failed');
+    }
   }, [user, serverIds]);
 
   return { favorites: ids, isFavorite: (id) => ids.includes(Number(id)), toggle };

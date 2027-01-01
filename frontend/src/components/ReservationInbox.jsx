@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { api, invalidateListings } from '../api';
 import { useConfirm } from './ConfirmDialog';
-import { Loader2, Inbox, Check, X } from 'lucide-react';
+import { toast } from '../lib/toast';
+import { Loader2, Inbox, Check, X } from './icons';
 
-export default function ReservationInbox() {
+export default function ReservationInbox({ onCount }) {
   const [items, setItems] = useState([]);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
@@ -15,19 +16,24 @@ export default function ReservationInbox() {
       .catch((e) => setError(e.message));
   };
   useEffect(load, []);
+  useEffect(() => { onCount?.(items.length); }, [items, onCount]);
 
   const decide = async (id, decision) => {
     const msg = decision === 'approve'
       ? 'Approve this reservation? A slot will be marked as occupied.'
       : 'Decline this reservation? The student will see the declined status.';
-    if (!(await confirm(msg))) return;
+    const ok = decision === 'approve'
+      ? await confirm(msg)
+      : await confirm(msg, { tone: 'danger' });
+    if (!ok) return;
     setBusyId(id);
     try {
       await api('reservations/decide.php', { method: 'POST', body: { reservation_id: id, decision } });
+      toast.success(decision === 'approve' ? 'Reservation approved' : 'Reservation declined');
       invalidateListings();
       load();
     } catch (e) {
-      alert(e.message);
+      toast.error(decision === 'approve' ? 'Approve failed' : 'Decline failed');
     } finally {
       setBusyId(null);
     }
@@ -61,6 +67,13 @@ export default function ReservationInbox() {
               </p>
               <p className="mt-0.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
                 {r.listing_title} · {new Date(r.created_at.replace(' ', 'T')).toLocaleDateString()}
+                {(r.move_in_date || r.duration_months) && (
+                  <span className="text-brand-600 dark:text-brand-400">
+                    {' '}· {r.move_in_date && `move-in ${new Date(r.move_in_date + 'T00:00:00').toLocaleDateString()}`}
+                    {r.move_in_date && r.duration_months ? ', ' : ''}
+                    {r.duration_months && `${r.duration_months}mo`}
+                  </span>
+                )}
               </p>
             </div>
             <div className="flex items-center gap-2">

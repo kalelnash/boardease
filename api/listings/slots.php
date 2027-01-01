@@ -1,4 +1,6 @@
 <?php
+// listings/slots.php — owner-only: walk-in / remove boarder. Adjusts occupied inside a transaction with FOR UPDATE; occupied can never go below 0 or above total_slots (also a DB CHECK).
+
 require __DIR__ . '/../config/bootstrap.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
 require __DIR__ . '/../middleware/csrf.php';

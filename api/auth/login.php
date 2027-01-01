@@ -1,4 +1,6 @@
 <?php
+// auth/login.php — verify email+password, rate-limited (5 fails/15min per email+IP). On success: new session id, stores user_id/role/csrf in $_SESSION.
+
 require __DIR__ . '/../config/bootstrap.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
 

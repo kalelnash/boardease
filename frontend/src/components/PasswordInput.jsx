@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from './icons';
 
 export default function PasswordInput({ value, onChange, ...props }) {
   const [show, setShow] = useState(false);

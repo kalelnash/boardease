@@ -1,23 +1,34 @@
 import { useEffect, useState } from 'react';
 import { api, photoUrl } from '../api';
 import ListingCard from '../components/ListingCard';
+import ListingModal from '../components/ListingModal';
 import Reveal from '../components/Reveal';
 import HomeExtras from '../components/HomeExtras';
+import AboutSection from '../components/AboutSection';
+import ContactSection from '../components/ContactSection';
 import SectionHeader from '../components/SectionHeader';
 import Hero from '../components/Hero';
 import Carousel from '../components/Carousel';
 import { Link } from 'react-router-dom';
-import { MapPin, Heart, BedDouble } from 'lucide-react';
+import { MapPin, Heart, BedDouble, ArrowRight, Eye } from '../components/icons';
 import { useFavorites, timeAgo } from '../lib/favorites';
+import { useAuth } from '../auth';
+import { promptLogin } from '../lib/authPrompt';
 
 const GENDER = { male: 'Male only', female: 'Female only', mixed: 'Mixed' };
 
 function FeaturedCard({ listing }) {
   const { isFavorite, toggle } = useFavorites();
+  const { user } = useAuth();
+  const [viewId, setViewId] = useState(null);
   const fav = isFavorite(listing.id);
+  const open = () => setViewId(listing.id);
   return (
-    <Link to={`/listing/${listing.id}`} data-carousel-card
-      className="group relative h-[440px] w-[320px] shrink-0 snap-start overflow-hidden rounded-3xl bg-navy-800 shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-2xl sm:w-[400px]">
+    <div role="button" tabIndex={0} aria-label={`Quick view ${listing.title}`}
+      onClick={open}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }}
+      data-carousel-card
+      className="group relative h-[400px] w-[240px] shrink-0 cursor-pointer snap-start overflow-hidden rounded-3xl bg-navy-800 shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-2xl sm:w-[260px]">
       {listing.photo ? (
         <img src={photoUrl(listing.photo)} alt={listing.title} loading="lazy"
           className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
@@ -26,7 +37,7 @@ function FeaturedCard({ listing }) {
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/30 to-transparent" />
       <button type="button" aria-label="Save to favorites"
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(listing.id); }}
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (user) toggle(listing.id); else promptLogin(); }}
         className={`absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full shadow-lg backdrop-blur transition active:scale-90 ${
           fav ? 'bg-brand-500 text-white' : 'bg-white/90 text-navy-800 hover:bg-white'
         }`}>
@@ -57,7 +68,11 @@ function FeaturedCard({ listing }) {
         </div>
         <p className="mt-1 text-[11px] text-slate-400">Updated {timeAgo(listing.updated_at)}</p>
       </div>
-    </Link>
+      <span className="absolute bottom-4 right-4 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-white/90 text-navy-800 opacity-0 shadow-lg backdrop-blur transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+        <Eye size={17} />
+      </span>
+      {viewId && <ListingModal listingId={viewId} onClose={() => setViewId(null)} />}
+    </div>
   );
 }
 
@@ -95,9 +110,18 @@ export default function Home() {
       <Hero maxPrice={maxPrice} gender={gender} onMaxPrice={setMaxPrice} onGender={setGender} />
 
       <div id="rooms" className="scroll-mt-6 space-y-16 px-5 py-16 lg:px-[60px]">
-        {loading && <p className="animate-pulse text-slate-500">Loading rooms…</p>}
+        {loading && <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-72" />)}</div>}
         {error && <p className="font-semibold text-red-600">{error}</p>}
-        {!loading && !error && listings.length === 0 && (
+        {!loading && !error && listings.length === 0 && !(debouncedPrice || gender) && (
+          <div className="rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-6 py-14 text-center dark:border-slate-700 dark:bg-navy-900">
+            <p className="text-lg font-bold text-navy-900 dark:text-white">No rooms posted yet</p>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              Boarding houses in Tupi haven't listed their rooms yet — check back soon, or be the first to
+              {' '}<a href="/register" className="font-bold text-brand-600 underline">list yours</a>.
+            </p>
+          </div>
+        )}
+        {!loading && !error && listings.length === 0 && (debouncedPrice || gender) && (
           <p className="text-slate-500">No rooms match. Try a higher price or choose Anyone.</p>
         )}
 
@@ -107,8 +131,11 @@ export default function Home() {
             <Carousel ariaLabel="Featured rooms">
               {featured.map((l) => <FeaturedCard key={l.id} listing={l} />)}
               <Link to="/rooms" data-carousel-card
-                className="flex h-[440px] w-56 shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-brand-300 p-6 text-center font-bold text-brand-600 transition hover:bg-brand-500 hover:text-white">
-                <span className="text-3xl">→</span>Explore all rooms
+                className="group flex h-[400px] w-[240px] shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-brand-300 p-6 text-center font-bold text-brand-600 transition hover:bg-brand-500 hover:text-white sm:w-[260px]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-500/10 transition group-hover:bg-white/20">
+                  <ArrowRight size={20} />
+                </span>
+                Explore all rooms
               </Link>
             </Carousel>
           </Reveal>
@@ -120,18 +147,23 @@ export default function Home() {
             <Carousel ariaLabel="Newly added rooms">
               {newest.map((l) => (
                 <div key={l.id} data-carousel-card className="w-[300px] shrink-0 snap-start sm:w-[340px]">
-                  <ListingCard listing={l} />
+                  <ListingCard listing={l} previewOnly />
                 </div>
               ))}
               <Link to="/rooms?sort=new" data-carousel-card
-                className="flex h-72 w-56 shrink-0 snap-start flex-col items-center justify-center gap-3 self-start rounded-2xl border-2 border-dashed border-brand-300 p-6 text-center font-bold text-brand-600 transition hover:bg-brand-500 hover:text-white">
-                <span className="text-3xl">→</span>View new listings
+                className="group flex w-[300px] shrink-0 snap-start flex-col items-center justify-center gap-3 self-stretch rounded-2xl border-2 border-dashed border-brand-300 p-6 text-center font-bold text-brand-600 transition hover:bg-brand-500 hover:text-white sm:w-[340px]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-500/10 transition group-hover:bg-white/20">
+                  <ArrowRight size={20} />
+                </span>
+                View new listings
               </Link>
             </Carousel>
           </section>
         )}
       </div>
+      <AboutSection id="about" />
       <HomeExtras />
+      <ContactSection id="contact" />
     </div>
   );
 }

@@ -11,7 +11,7 @@ const pinIcon = L.divIcon({
 export default function MiniMap({ lat, lng }) {
   const position = [Number(lat), Number(lng)];
   return (
-    <div className="h-64 w-full overflow-hidden rounded-xl">
+    <div className="h-40 w-full overflow-hidden rounded-xl">
       <MapContainer center={position} zoom={15} scrollWheelZoom={false} className="h-full w-full">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

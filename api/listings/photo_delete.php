@@ -1,4 +1,6 @@
 <?php
+// listings/photo_delete.php — owner-only: delete one photo (row + file). Ownership verified via JOIN on listings.owner_id.
+
 require __DIR__ . '/../config/bootstrap.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
 require __DIR__ . '/../middleware/csrf.php';

@@ -1,4 +1,6 @@
 <?php
+// listings/photos.php — owner-only: upload a photo (multipart). Validates real MIME type via finfo (JPG/PNG only, so no PHP upload), 5MB max, random filename.
+
 require __DIR__ . '/../config/bootstrap.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
 require __DIR__ . '/../middleware/csrf.php';

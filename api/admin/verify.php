@@ -1,4 +1,6 @@
 <?php
+// admin/verify.php — admin-only POST: mark a pending listing verified (makes it public).
+
 require __DIR__ . '/../config/bootstrap.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
 require __DIR__ . '/../middleware/csrf.php';

@@ -1,9 +1,11 @@
 <?php
+// reservations/inbox.php — owner-only: reservation requests received on MY listings, with student name/email. Optional ?status= filter.
+
 require __DIR__ . '/../config/bootstrap.php';
 $allowed = ['owner'];
 require __DIR__ . '/../middleware/role.php';
 
-$sql = "SELECT r.id, r.status, r.created_at,
+$sql = "SELECT r.id, r.status, r.created_at, r.move_in_date, r.duration_months,
         l.id AS listing_id, l.title AS listing_title,
         u.name AS student_name, u.email AS student_email
         FROM reservations r

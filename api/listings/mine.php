@@ -1,4 +1,6 @@
 <?php
+// listings/mine.php — owner-only: all of MY listings (any status) with their photos.
+
 require __DIR__ . '/../config/bootstrap.php';
 $allowed = ['owner'];
 require __DIR__ . '/../middleware/role.php';

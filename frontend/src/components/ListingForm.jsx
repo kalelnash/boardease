@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { api } from '../api';
 import LocationPicker from './LocationPicker';
 import { useConfirm } from './ConfirmDialog';
-import { Loader2, MapPin, AlignLeft, Save, Wallet, Clock, Phone, DoorOpen, Droplets, Zap, Wifi, Bath, CookingPot } from 'lucide-react';
+import Field from './Field';
+import { toast } from '../lib/toast';
+import { Loader2, MapPin, AlignLeft, Save, Wallet, Clock, Phone, Mail, ThumbsUp, DoorOpen, Droplets, Zap, Wifi, Bath, CookingPot } from './icons';
 
 const EMPTY = {
   title: '', description: '', directions: '', address: '', price: '', gender_policy: 'mixed', lat: '', lng: '', total_slots: '',
   room_type: '', deposit: '', water_included: '', electricity_included: '', wifi: '', private_cr: '', cooking_allowed: '',
-  curfew_time: '', visitor_policy: '', contact_number: '', contact_consent: 0,
+  curfew_time: '', visitor_policy: '', contact_number: '', contact_consent: 0, facebook_url: '', contact_email: '',
 };
 
 const fromListing = (l) => l ? {
@@ -19,7 +21,7 @@ const fromListing = (l) => l ? {
   wifi: l.wifi ?? '', private_cr: l.private_cr ?? '', cooking_allowed: l.cooking_allowed ?? '',
   curfew_time: l.curfew_time ? String(l.curfew_time).slice(0, 5) : '',
   visitor_policy: l.visitor_policy ?? '', contact_number: l.contact_number ?? '',
-  contact_consent: l.contact_consent ? 1 : 0,
+  contact_consent: l.contact_consent ? 1 : 0, facebook_url: l.facebook_url ?? '', contact_email: l.contact_email ?? '',
 } : EMPTY;
 
 const TRI = [
@@ -45,7 +47,8 @@ export default function ListingForm({ listing, onSaved }) {
     e.preventDefault();
     const ok = await confirm(isEdit
       ? `Save changes to "${form.title}"?${listing.status === 'verified' ? ' Editing listing details will send it back for review.' : ''}`
-      : `Create listing "${form.title}"? It will be reviewed by an admin before going live.`);
+      : `Create listing "${form.title}"? It will be reviewed by an admin before going live.`,
+    isEdit ? undefined : { tone: 'success' });
     if (!ok) return;
     setBusy(true);
     setError('');
@@ -71,113 +74,93 @@ export default function ListingForm({ listing, onSaved }) {
       visitor_policy: form.visitor_policy || null,
       contact_number: form.contact_number || null,
       contact_consent: form.contact_consent ? 1 : 0,
+      facebook_url: form.facebook_url || null,
+      contact_email: form.contact_email || null,
     };
     try {
       if (isEdit) {
         const res = await api('listings/update.php', { method: 'POST', body: { id: listing.id, ...body } });
+        toast.success('Listing saved');
         setMsg(res.status === 'pending' && listing.status === 'verified'
           ? 'Saved — listing sent back for review.'
           : 'Saved.');
       } else {
         await api('listings/create.php', { method: 'POST', body });
+        toast.success('Listing created');
         setMsg('Listing created — pending admin review.');
         setForm(EMPTY);
       }
       onSaved?.();
     } catch (err) {
+      toast.error('Listing not saved');
       setError(err.message);
     } finally {
       setBusy(false);
     }
   };
 
-  const input = 'mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm focus:border-lagoon-500 focus:outline-none focus:ring-1 focus:ring-lagoon-500 dark:border-slate-600 dark:bg-navy-900 dark:text-white';
-  const label = 'block text-sm font-medium text-stone-600 dark:text-slate-300';
   const sectionTitle = 'flex items-center gap-1.5 text-sm font-bold text-navy-800 dark:text-navy-100';
 
   return (
     <form onSubmit={submit} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-navy-900">
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className={label}>Boarding house name<input required value={form.title} onChange={set('title')} className={input} placeholder="e.g. Maria's Bedspace" /></label>
-        <label className={label}>Price (₱/month)<input required type="number" min="1" step="0.01" value={form.price} onChange={set('price')} className={input} placeholder="2500" /></label>
+        <Field label="Boarding house name" required value={form.title} onChange={set('title')} />
+        <Field label="Price (₱/month)" required type="number" min="1" step="0.01" value={form.price} onChange={set('price')} />
       </div>
-      <label className={label}>
-        <span className="flex items-center gap-1.5"><AlignLeft size={14} /> About the place</span>
-        <textarea required rows={3} value={form.description} onChange={set('description')} className={input}
-          placeholder="Quiet room, fast wifi, 24/7 water and electricity…" />
-      </label>
-      <label className={label}>
-        <span className="flex items-center gap-1.5"><MapPin size={14} /> Address / barangay (optional)</span>
-        <input value={form.address} onChange={set('address')} className={input}
-          placeholder="e.g. Brgy. San Jose, in front of SEAIT" />
-        <span className="mt-0.5 block text-xs font-normal text-stone-400">Shown on listing cards so students know the area.</span>
-      </label>
-      <label className={label}>
-        <span className="flex items-center gap-1.5"><MapPin size={14} /> How to find it (optional)</span>
-        <input value={form.directions} onChange={set('directions')} className={input}
-          placeholder="e.g. In front of CHED Tupi, second floor, yellow gate" />
-        <span className="mt-0.5 block text-xs font-normal text-stone-400">Shown to students so they can locate the house easily.</span>
-      </label>
+      <Field as="textarea" label="About the place" icon={AlignLeft} required rows={3} value={form.description} onChange={set('description')} />
       <div>
-        <p className={label}>Location — click the map to drop a pin</p>
+        <Field label="Address / barangay (optional)" icon={MapPin} value={form.address} onChange={set('address')} />
+        <span className="mt-1 block text-xs font-normal text-stone-400">Shown on listing cards so students know the area.</span>
+      </div>
+      <div>
+        <Field label="How to find it (optional)" icon={MapPin} value={form.directions} onChange={set('directions')} />
+        <span className="mt-1 block text-xs font-normal text-stone-400">Shown to students so they can locate the house easily.</span>
+      </div>
+      <div>
+        <p className="text-sm font-medium text-stone-600 dark:text-slate-300">Location — click the map to drop a pin</p>
         <div className="mt-1">
           <LocationPicker lat={form.lat} lng={form.lng} onChange={setLocation} />
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className={label}>Who can stay
-          <select value={form.gender_policy} onChange={set('gender_policy')} className={input}>
-            <option value="female">Female only</option>
-            <option value="male">Male only</option>
-            <option value="mixed">Mixed / anyone</option>
-          </select>
-        </label>
-        <label className={label}>Total slots<input required type="number" min="1" value={form.total_slots} onChange={set('total_slots')} className={input} placeholder="e.g. 8" /></label>
+        <Field as="select" label="Who can stay" value={form.gender_policy} onChange={set('gender_policy')}>
+          <option value="female">Female only</option>
+          <option value="male">Male only</option>
+          <option value="mixed">Mixed / anyone</option>
+        </Field>
+        <Field label="Total slots" required type="number" min="1" value={form.total_slots} onChange={set('total_slots')} />
       </div>
 
       {/* Room details & rules */}
       <div className="space-y-4 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
         <p className={sectionTitle}><DoorOpen size={16} className="text-brand-500" /> Room details &amp; rules</p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className={label}>Room type
-            <select value={form.room_type} onChange={set('room_type')} className={input}>
-              <option value="">Not specified</option>
-              <option value="solo">Solo room</option>
-              <option value="shared">Shared room</option>
-            </select>
-          </label>
-          <label className={label}><span className="flex items-center gap-1.5"><Wallet size={14} /> Deposit (₱, optional)</span>
-            <input type="number" min="0" step="0.01" value={form.deposit} onChange={set('deposit')} className={input} placeholder="e.g. 1000" />
-          </label>
-          <label className={label}><span className="flex items-center gap-1.5"><Clock size={14} /> Curfew (optional)</span>
-            <input type="time" value={form.curfew_time} onChange={set('curfew_time')} className={input} />
-          </label>
-          <label className={label}>Visitor policy
-            <input value={form.visitor_policy} onChange={set('visitor_policy')} className={input}
-              placeholder="e.g. Visitors until 9 PM, ID required" />
-          </label>
+          <Field as="select" label="Room type" value={form.room_type} onChange={set('room_type')}>
+            <option value="">Not specified</option>
+            <option value="solo">Solo room</option>
+            <option value="shared">Shared room</option>
+          </Field>
+          <Field label="Deposit (₱, optional)" icon={Wallet} type="number" min="0" step="0.01" value={form.deposit} onChange={set('deposit')} />
+          <Field label="Curfew (optional)" icon={Clock} type="time" value={form.curfew_time} onChange={set('curfew_time')} />
+          <Field label="Visitor policy" value={form.visitor_policy} onChange={set('visitor_policy')} />
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {TRI.map(([key, text, Icon]) => (
-            <label key={key} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
-              <span className="flex items-center gap-1.5 font-medium text-stone-600 dark:text-slate-300"><Icon size={15} className="text-brand-500" /> {text}</span>
-              <select value={form[key]} onChange={set(key)} className="rounded-md border border-stone-300 bg-white px-2 py-1 text-xs dark:border-slate-600 dark:bg-navy-900 dark:text-white">
-                <option value="">—</option>
-                <option value="1">Yes</option>
-                <option value="0">No</option>
-              </select>
-            </label>
+            <Field key={key} as="select" label={text} icon={Icon} value={form[key]} onChange={set(key)}>
+              <option value="">—</option>
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </Field>
           ))}
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className={label}><span className="flex items-center gap-1.5"><Phone size={14} /> Contact number (optional)</span>
-            <input type="tel" value={form.contact_number} onChange={set('contact_number')} className={input} placeholder="e.g. 0917 123 4567" />
-          </label>
-          <label className="mt-6 flex items-center gap-2 text-sm font-medium text-stone-600 dark:text-slate-300">
-            <input type="checkbox" checked={!!form.contact_consent} onChange={(e) => setForm({ ...form, contact_consent: e.target.checked ? 1 : 0 })}
-              className="h-4 w-4 accent-brand-500" />
-            Show my contact number on this listing
-          </label>
+          <Field label="Contact number (optional)" icon={Phone} type="tel" value={form.contact_number} onChange={set('contact_number')} />
+          <Field label="Show my contact number on this listing" type="checkbox" checked={!!form.contact_consent}
+            onChange={(e) => setForm({ ...form, contact_consent: e.target.checked ? 1 : 0 })} />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Gmail / email (optional)" icon={Mail} type="email" value={form.contact_email} onChange={set('contact_email')} />
+          <Field label="Facebook profile link (optional)" icon={ThumbsUp} type="url" value={form.facebook_url} onChange={set('facebook_url')} />
         </div>
         <p className="text-xs text-stone-400">Leave a field blank or on “—” and it simply won't be shown to students.</p>
       </div>

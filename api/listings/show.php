@@ -1,4 +1,6 @@
 <?php
+// listings/show.php — PUBLIC single listing detail. Non-verified listings are visible only to their owner or an admin. contact_number is stripped unless consent (or owner/admin viewer).
+
 require __DIR__ . '/../config/bootstrap.php';
 
 $id = (int)($_GET['id'] ?? 0);
